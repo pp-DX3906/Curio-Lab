@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F4F5F7"><title>CurioLab · 角色创造</title>
+
+<link href="site.css" rel="stylesheet"><link href="mobile-chrome.css?v=2" rel="stylesheet"><script src="mobile-preview.js" defer></script><script src="site.js?v=2" defer></script><link href="character.css" rel="stylesheet"><script src="character.js" defer></script></head>
+<body data-page="character" class="manual"><main id="screen" class="web-stage" aria-label="角色创造" data-flow=""><article class="web-phone"><div class="mobile-status" aria-hidden="true"><b>9:41</b><span class="mobile-status-icons"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#171D2A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></svg><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#171D2A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></svg><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#171D2A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10v4"/><path d="M14 10v4"/><path d="M22 14v-4"/><path d="M6 10v4"/><rect x="2" y="6" width="16" height="12" rx="2"/></svg></span></div>
+  <header class="web-header"><a class="web-back" aria-label="返回" href="index.html">‹</a><h1>角色创造</h1></header>
+  <div class="web-body"><div class="oc-module" data-oc-module>
+    <nav class="oc-steps" aria-label="角色创作进度" hidden><a href="#inspiration"><span>1</span>灵感</a><a href="#profile"><span>2</span>设定</a><a href="#look"><span>3</span>外观</a><a href="#story"><span>4</span>故事</a><a href="#feedback"><span>5</span>反馈</a></nav>
+
+    <section class="oc-view" data-oc-view="home" >
+      <header class="oc-hero">
+        <div><h2>从灵感到<br>你的第一个 OC</h2><p>从一个关键词开始，设计角色的外貌、性格和故事。</p></div>
+        <img src="media/original/ip-think.png" alt="CurioLab 蓝发导师">
+      </header>
+      <button type="button" class="oc-button" data-oc-new>创建原创角色</button>
+      <section class="web-card "><h2>空中小镇的巡桥人</h2>
+        <img class="oc-case" src="assets/cover-sky-town.jpg" alt="空中小镇的建筑与风景">
+        <p>看看一位住在云端的巡桥人，怎样从灵感变成完整的角色档案。</p>
+        <button type="button" class="oc-button" data-oc-demo>试用空中小镇案例</button>
+      </section>
+      <section class="web-card"><h2>我的角色</h2><div class="oc-list" data-oc-list></div></section>
+    </section>
+
+    <section class="oc-view" data-oc-view="inspiration" hidden><div class="oc-heading"><h2>先抓住一个灵感</h2><p>选择一个主题，写下你想留在角色身上的细节。</p></div><section class="web-card "><h2>主题和关键词</h2>
+        <div class="oc-chips" data-oc-themes>
+          <button type="button" value="空中小镇">空中小镇</button>
+          <button type="button" value="校园奇幻">校园奇幻</button>
+          <button type="button" value="未来城市">未来城市</button>
+          <button type="button" value="自定义">自定义</button>
+        </div>
+        <label class="oc-field" for="oc-theme"><span>角色主题</span><input id="oc-theme" name="theme" maxlength="100" placeholder="例如：云端集市" type="text"></label>
+        <label class="oc-field" for="oc-keywords"><span>灵感关键词</span><input id="oc-keywords" name="keywords" maxlength="100" placeholder="例如：风铃、修桥、怕高" type="text"></label>
+      </section><section class="web-card "><h2>创意启发</h2>
+        <div class="oc-inline"><span class="oc-note">本地提示</span><button type="button" class="oc-button" data-oc-prompt>换一组问题</button></div>
+        <ul class="oc-prompts" data-oc-prompts aria-live="polite"></ul>
+        <label class="oc-field" for="oc-idea"><span>记下我的灵感</span><textarea id="oc-idea" name="idea" maxlength="900" placeholder="这个角色身上，什么细节最让你想继续探索？" rows="3"></textarea></label>
+      </section></section>
+
+    <section class="oc-view" data-oc-view="profile" hidden><div class="oc-heading"><h2>给角色一个身份</h2><p>先定下名字和身份，再想一想过去的经历怎样影响性格。</p></div><section class="web-card "><h2>OC 基础档案</h2>
+        <label class="oc-field" for="oc-name"><span>角色名称</span><input id="oc-name" name="name" maxlength="100" placeholder="例如：岚栖" type="text"></label>
+        <label class="oc-field" for="oc-identity"><span>身份或职业</span><input id="oc-identity" name="identity" maxlength="100" placeholder="例如：负责巡桥的学徒" type="text"></label>
+        <label class="oc-field" for="oc-personality"><span>性格</span><textarea id="oc-personality" name="personality" maxlength="900" placeholder="例如：谨慎、嘴硬，遇到同伴求助会马上行动" rows="3"></textarea></label>
+        <label class="oc-field" for="oc-background"><span>成长背景</span><textarea id="oc-background" name="background" maxlength="900" placeholder="这个角色从哪里来？什么经历改变了TA？" rows="3"></textarea></label>
+      </section></section>
+
+    <section class="oc-view" data-oc-view="look" hidden><div class="oc-heading"><h2>把设定变成外观</h2><p>用服饰、颜色和道具表现角色的经历与习惯。</p></div><section class="web-card "><h2>视觉设计</h2>
+        <div class="oc-sketch"><img data-oc-sketch hidden alt="角色草图"><p data-oc-no-sketch>可添加角色草图或参考图。</p></div>
+        <label class="oc-file">选择角色草图<input type="file" name="sketch" accept="image/*"></label>
+        <button class="oc-link" type="button" data-oc-clear-sketch hidden>移除草图</button>
+        <label class="oc-field" for="oc-appearance"><span>外貌特征</span><textarea id="oc-appearance" name="appearance" maxlength="900" placeholder="例如：手指总沾着绘制巡桥图用的蓝墨" rows="3"></textarea></label>
+        <fieldset class="oc-colors"><legend>角色配色</legend>
+          <label><input type="color" name="color1" value="#2f63a7">主色</label>
+          <label><input type="color" name="color2" value="#f8c646">辅色</label>
+          <label><input type="color" name="color3" value="#e9eef7">点缀色</label>
+        </fieldset>
+        <label class="oc-field" for="oc-costume"><span>服饰</span><input id="oc-costume" name="costume" maxlength="100" placeholder="例如：防风短披肩和带补丁的工作服" type="text"></label>
+        <label class="oc-field" for="oc-prop"><span>道具</span><input id="oc-prop" name="prop" maxlength="100" placeholder="例如：听风用的手持风铃" type="text"></label>
+        <label class="oc-field" for="oc-visualTask"><span>需要完成的视觉任务</span><textarea id="oc-visualTask" name="visualTask" maxlength="900" placeholder="例如：画出巡桥装备的正面和侧面" rows="3"></textarea></label>
+        <label class="oc-field">关联视觉创作任务<select name="visualSource">
+          <option value="">暂不关联</option><option value="visual">视觉创作 · 设定创作目标</option>
+          <option value="tutorial">星光配饰 · 视觉化教学</option></select></label>
+        <a href="visual.html" class="oc-link" data-oc-visual-link>前往视觉创作练习</a>
+      </section></section>
+
+    <section class="oc-view" data-oc-view="story" hidden><div class="oc-heading"><h2>让角色做出选择</h2><p>写一个能看出角色目标和动机的片段。</p></div><section class="web-card "><h2>角色故事</h2>
+        <label class="oc-field" for="oc-goal"><span>角色目标</span><input id="oc-goal" name="goal" maxlength="100" placeholder="这个角色最想完成什么？" type="text"></label>
+        <label class="oc-field" for="oc-motivation"><span>行动动机</span><textarea id="oc-motivation" name="motivation" maxlength="900" placeholder="为什么这个目标对TA重要？" rows="3"></textarea></label>
+        <label class="oc-field" for="oc-event"><span>关键经历与行动</span><textarea id="oc-event" name="event" maxlength="900" placeholder="发生了什么？TA做了什么选择？" rows="3"></textarea></label>
+        <label class="oc-field" for="oc-relationships"><span>人物关系</span><textarea id="oc-relationships" name="relationships" maxlength="900" placeholder="谁会帮助TA？谁会改变TA的决定？" rows="3"></textarea></label>
+        <a class="oc-link" href="#relations">编辑人物关系图</a>
+      </section></section>
+
+    <section class="oc-view" data-oc-view="feedback" hidden><div class="oc-heading"><h2>回看角色设定</h2><p>对照设定、外观和故事，找出下一处值得修改的细节。</p></div><section class="web-card "><h2>一致性反馈</h2>
+        <span class="oc-note">本地规则反馈</span>
+        <div class="oc-feedback" data-oc-feedback aria-live="polite"></div>
+        <button type="button" class="oc-button" data-oc-check>重新检查</button>
+      </section><section class="web-card "><h2>我的修改计划</h2><label class="oc-field" for="oc-revision"><span>接下来要修改什么？</span><textarea id="oc-revision" name="revision" maxlength="900" placeholder="例如：在遇到断桥时，写出岚栖为何仍愿意过去" rows="3"></textarea></label></section></section>
+
+    <section class="oc-view" data-oc-view="archive" hidden><div class="oc-heading"><h2>OC 角色档案</h2><p>归档后，可从我的图鉴打开角色并继续修改。</p></div><div data-oc-summary></div><section class="web-card "><h2>应用到项目</h2><label class="oc-project"><input type="checkbox" name="project" value="world"><span><b>世界观 · 空中小镇</b><small>把角色作为空中小镇的居民设定。</small></span></label><label class="oc-project"><input type="checkbox" name="project" value="collab"><span><b>共创项目 ·《空中小镇》</b><small>把角色设定带进共创招募项目。</small></span></label><div class="oc-inline"><a class="oc-link" href="detail.html">查看空中小镇</a><a class="oc-link" href="world.html">打开世界构建</a><a class="oc-link" href="collab-home.html">查看共创社区</a></div></section><div class="oc-inline"><a class="oc-link" href="#profile">返回修改设定</a><a class="oc-link" href="#relations">编辑人物关系图</a></div></section>
+
+    <section class="oc-view" data-oc-view="relations" hidden><div class="oc-heading"><h2>人物关系图</h2><p>连接已创建的角色，或先填一个故事中的人物。</p></div><section class="web-card "><h2>以当前角色为中心</h2><div class="oc-graph" data-oc-graph></div></section><section class="web-card "><h2>添加关系</h2>
+        <form data-oc-rel-form>
+          <label class="oc-field">连接已有角色<select name="target"><option value="">手动填写人物名称</option></select></label>
+          <label class="oc-field" data-oc-relation-name>人物名称<input name="person" maxlength="70" placeholder="例如：修桥师阿藤"></label>
+          <label class="oc-field">关系<input name="relation" maxlength="55" required placeholder="例如：师徒 / 搭档 / 对手"></label>
+          <button class="oc-button" type="submit">添加到关系图</button>
+        </form>
+        <div class="oc-list" data-oc-rel-list></div>
+      </section></section>
+    <div class="oc-status" data-oc-status role="status" hidden></div>
+  </div></div>
+  <footer class="web-footer"><div data-oc-footer></div><span class="web-gesture"></span></footer></article></main></body></html>

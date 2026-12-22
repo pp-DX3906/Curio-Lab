@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F4F5F7"><title>CurioLab · 基础视觉化教学</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#171D2A;font-family:'Noto Sans SC','PingFang SC',sans-serif}
+main{width:2110px;padding:24px;display:flex;gap:28px;background:#fff}
+.phone{width:390px;height:844px;flex:none;display:flex;flex-direction:column;border:1.5px solid #171D2A;border-radius:28px;overflow:hidden;background:#F2F3F5}
+.status{height:33px;padding:0 19px;display:flex;align-items:center;justify-content:space-between;font-size:13px;flex:none}
+.status div{display:flex;gap:4px;align-items:center}.header{height:51px;padding:0 16px;display:flex;align-items:center;gap:10px;flex:none}
+.back{background:#fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center}
+h1,h2,p{margin:0}h1{font-size:21px;line-height:28px;font-weight:800}h2{font-size:17px;line-height:24px;font-weight:800}
+.body{padding:8px 18px 0;display:flex;flex-direction:column;gap:11px}
+.card{background:#fff;border-radius:18px;padding:14px}
+.video{display:flex;flex-direction:column;color:inherit;text-decoration:none;background:#DCEAFF;border-radius:17px;overflow:hidden}
+.video-top{height:145px;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(122deg,#DCEAFF,#BBD7F9)}
+.play{height:65px;width:65px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:50%;border:1.5px solid #171D2A}
+.duration{position:absolute;right:12px;bottom:12px;background:#171D2A;color:#fff;border-radius:7px;padding:3px 8px;font-size:12px;font-weight:700}
+.video-info{padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}.video-info b{font-size:15px;line-height:22px}
+p{color:#505B6B;font-size:12px;line-height:18px}.video-info p{margin-top:3px}
+.item,.step,.review{display:flex;gap:10px;align-items:flex-start}
+.item{padding:10px 0;border-bottom:1px solid #E5E8ED}.item:last-child{border-bottom:0;padding-bottom:1px}
+strong{font-size:14px;line-height:20px;font-weight:780}
+.dot{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;flex:none;font-size:12px;font-weight:800}
+.orange{background:#FFE5CD}.yellow{background:#FFF1B7}.green{background:#D9F5E5}.blue{background:#DCEAFF}
+.progress{display:flex;align-items:center;gap:11px;font-size:12px;font-weight:800}.progress span{padding:5px 9px;border-radius:16px;background:#FFE5CD}
+.progress div{flex:1;display:flex;gap:4px}.progress i{height:5px;flex:1;background:#E0E5EC;border-radius:6px}.progress .complete{background:#FF8927}
+.intro{position:relative}.intro.illustrated{min-height:105px;padding-right:112px}.intro img{width:94px;height:64px;object-fit:contain;position:absolute;right:11px;top:21px;border-radius:9px}
+.materials{margin-top:7px}.materials strong{font-size:12px;color:#505B6B}.chips{display:flex;flex-wrap:wrap;gap:4px 5px;margin-top:5px}
+.chips span{font-size:11px;line-height:15px;padding:3px 7px;background:#FFF1B7;border-radius:16px;font-weight:700}
+.steps{padding:12px 14px}.step{padding:7px 0;border-bottom:1px solid #E5E8ED}.step:last-child{border:0;padding-bottom:1px}.step p{margin-top:2px}
+.review{background:#E2F6E9;border-radius:14px;padding:10px 12px}.review strong{font-size:13px}
+.footer{margin-top:auto;padding:10px 16px 8px;flex:none;background:#fff;display:flex;flex-direction:column;gap:9px;align-items:center}
+.cta{width:100%;height:47px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:25px;border:1.5px solid #171D2A;background:#FF8927;font-size:15px}.cta.yellow{background:#FFCB2B}
+.gesture{width:114px;height:4px;border-radius:2px;background:#171D2A}
+</style>
+<link href="site.css" rel="stylesheet"><link href="mobile-chrome.css?v=2" rel="stylesheet"><script src="mobile-preview.js" defer></script><script src="site.js?v=2" defer></script></head>
+<body data-page="masculine-2" class="manual"><main id="screen" class="web-stage" aria-label="基础视觉化教学" data-flow=""><article class="web-phone"><div class="mobile-status" aria-hidden="true"><b>9:41</b><span class="mobile-status-icons"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#171D2A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></svg><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#171D2A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></svg><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#171D2A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10v4"/><path d="M14 10v4"/><path d="M22 14v-4"/><path d="M6 10v4"/><rect x="2" y="6" width="16" height="12" rx="2"/></svg></span></div>
+  <header class="web-header"><a class="web-back" aria-label="返回" href="masculine-1.html">‹</a><h1>基础视觉化教学</h1></header>
+  <div class="web-body"><div class="web-tabs"><a href="cute-1.html">萌妹感 · 6 步</a><a class="selected" href="masculine-1.html">成男感 · 2 页</a></div><section class="web-card yellow"><h2>成男感 Cos 眼妆</h2><span class="web-badge">02 / 02</span><p>双眼皮与眉毛</p></section><div class="male-content">
+  
+  <div class="card intro ">
+    <h2>用蕾丝贴延长双眼皮</h2>
+    <div class="materials"><strong>本页产品</strong><div class="chips"><span>蕾丝双眼皮贴</span><span>宽款／窄款</span></div></div>
+    
+  </div>
+  <div class="card steps"><h2>操作步骤</h2>
+  <div class="step"><b class="dot yellow">1</b><div><strong>比对贴片尺寸</strong><p>按眼皮褶皱宽度选宽款或窄款，在干净、干燥的眼皮上先试位置。</p></div></div>
+  <div class="step"><b class="dot orange">2</b><div><strong>第一片贴在原生折痕</strong><p>顺着原有双眼皮褶线安放，睁眼确认折线的位置。</p></div></div>
+  <div class="step"><b class="dot green">3</b><div><strong>第二片往上、往眼尾续接</strong><p>在第一片上方部分叠贴，让后段向眼尾延长。需要更长时，可用小片补齐尾端。</p></div></div>
+  <div class="step"><b class="dot blue">4</b><div><strong>按平后段，再睁眼确认</strong><p>轻按贴片边缘，检查褶线是否连续、近似平行，再微调尾端走向。</p></div></div></div>
+  <div class="review"><div class="dot green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#171D2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></div><div><strong>完成检查</strong><p>以眼皮能自然睁闭为准，贴片数量按实际需要调整。</p></div></div>
+  
+  <div class="card intro illustrated">
+    <h2>用砍刀眉笔画出毛流</h2>
+    <div class="materials"><strong>本页产品</strong><div class="chips"><span>砍刀眉笔</span><span>螺旋刷</span></div></div>
+    <img src="media/male-basics/brow.png" alt="眉毛参考插画">
+  </div>
+  <div class="card steps"><h2>操作步骤</h2>
+  <div class="step"><b class="dot yellow">1</b><div><strong>三点定眉形</strong><p>先标眉头、眉峰、眉尾，再沿眉毛下缘斜向上轻带出轮廓。</p></div></div>
+  <div class="step"><b class="dot orange">2</b><div><strong>笔尖画眉头和中段</strong><p>把笔斜过来。眉头用细边向上补短线，中段顺着原生眉毛斜向上画。</p></div></div>
+  <div class="step"><b class="dot green">3</b><div><strong>过眉峰后向下画到眉尾</strong><p>从眉峰到眉尾改为斜向下。稀疏处轻补几根交错短线，保留毛流层次。</p></div></div>
+  <div class="step"><b class="dot blue">4</b><div><strong>用螺旋刷柔化线条</strong><p>顺着眉毛梳一遍，轻扫眉尾和颜色偏重的位置。</p></div></div></div>
+  <div class="review"><div class="dot green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#171D2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></div><div><strong>完成检查</strong><p>眉头轻、眉尾清晰，近看能分辨一根根毛流。</p></div></div></div></div>
+  <footer class="web-footer"><a class="web-cta yellow" href="makeup.html">完成成男感基础教学</a><span class="web-gesture"></span></footer></article></main></body></html>

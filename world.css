@@ -1,0 +1,52 @@
+*{box-sizing:border-box}
+body{margin:0;background:#e9edf2;color:#171d2a;font:15px/1.55 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+main{max-width:390px;margin:auto;background:#f4f5f7;min-height:100dvh;padding:0 16px 22px;overflow-wrap:anywhere}
+@media(min-width:480px){main{margin:24px auto;border:1px solid #202738;border-radius:28px;overflow:hidden;box-shadow:0 10px 38px #2334521c;min-height:844px}}
+header,.row,.world-local-nav{display:flex;align-items:center;gap:8px;justify-content:space-between}
+header{padding:16px 0}h1,h2,h3,p{margin:0}h1{flex:1;font-size:21px}h2{font-size:18px;margin:17px 0 9px}h3{font-size:16px}p{margin:7px 0;color:#38465b;white-space:pre-line}small,summary{color:#52617a;font-size:13px}
+button,a,input,textarea,select{color:inherit;font:inherit;border:none;border-radius:13px;background:white;padding:10px;text-decoration:none;min-width:0}
+button,a,summary{cursor:pointer;font-weight:650}button:active,a:active{transform:scale(.98)}button:hover,a:hover{filter:brightness(.96)}
+header button{border-radius:30px;padding:7px 12px;font-size:14px}
+header button:first-child{font:28px/24px sans-serif;width:39px}
+section,details,.tile,.world-local-nav{background:white;padding:14px;border-radius:18px;margin-bottom:12px;box-shadow:0 3px 10px #253f6410}
+section h2{margin-top:0}.blue{background:#dbebff}.yellow,mark{background:#fff2bb}.green{background:#dcf7e6}
+mark{padding:4px 10px;border-radius:25px;font-size:12px;white-space:nowrap;color:#192238;font-weight:bold}
+.cta,.wide{display:block;text-align:center;width:100%;margin:12px 0 0;min-height:46px;border-radius:32px;background:#ff912e;border:1.4px solid #171d2a;font-weight:750}
+.wide{background:white;border:1px solid #d6dfe9}
+.art{background:url(world.png) 0 0/200% 200%;border-radius:15px;position:relative;aspect-ratio:1.5}
+.i1{background-position:100% 0}
+.art.i2{background:url(world-cover-night-academy.jpg) center/cover no-repeat}
+.art.i3{background:url(world-cover-deep-sea.jpg) center/cover no-repeat}
+.art.i4{background:url(world-cover-memory.jpg) center/cover no-repeat}
+.hero{padding:0 0 10px;background:#d6edff}.hero .art{aspect-ratio:1.72}.hero b{display:block;background:linear-gradient(#effaffef,transparent);padding:11px 14px 42px;border-radius:15px;font-size:21px}
+.hero button{margin:9px auto 0;width:94%}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{text-align:left;overflow:hidden;padding:0;margin:0}.tile .art{border-radius:0}.tile b{display:block;padding:8px 11px}.tile mark{position:absolute;top:6px;right:6px;background:#ffcd25}
+.item{width:100%;text-align:left;padding:9px;margin-bottom:8px}.item .art{width:29%;flex:none;border-radius:10px}.item span{flex:1}.item small{display:block;font-weight:400}
+.world-local-nav{position:sticky;bottom:0;margin:18px -16px -22px;border-radius:16px 16px 0 0;padding:9px 6px;gap:1px;z-index:3}
+.world-local-nav>*{flex:1;padding:5px 0;text-align:center;font-size:12px}svg{width:23px;height:23px;display:block;margin:0 auto 4px}
+.world-local-nav > :nth-child(2),.on{background:#dbebff;color:#174eab}.world-local-nav > :nth-child(3) svg{background:#ff912e;border-radius:8px}
+label{display:block;font-weight:bold;margin:13px 0}input,textarea,select{width:100%;font-weight:400;border:1px solid #ccd6e4;margin-top:5px;font-size:16px}textarea{min-height:96px;resize:vertical}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.chips button{border:1px solid #ccd6e4;font-size:13px;padding:8px 11px}
+.pin{position:absolute;top:56%;left:33%;width:34px;height:34px;border-radius:50%;padding:0;box-shadow:0 0 0 5px #fff7;font-size:21px}.pin+button{left:74%;top:40%}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);padding:4px}.tools button{font-size:13px;padding:8px 0}
+.flow{display:flex;align-items:center;gap:4px;margin-bottom:14px}.flow button{flex:1;font-size:13px;padding:10px 4px;background:#d4eaff;overflow-wrap:anywhere}.flow button:nth-child(2){background:#ffedbd}.flow button:last-child{background:#ffdddd}
+.row>*{min-width:0}.row h2{flex:1}.row button{font-size:13px}
+details p{font-size:14px}summary{cursor:pointer}hr{border:none;border-top:1px solid #e4e9ef}
+body{font-size:16px}small,summary{font-size:14px}progress{width:100%;height:9px;accent-color:#2860ba;display:block;margin:5px 0 14px}
+.branch{border-left:2px solid #91b5e4;padding:4px 0 4px 9px}.branch button{max-width:calc(100% - 41px);font-size:14px;overflow-wrap:anywhere}.branch button+button{margin-left:4px;background:#ffdf72;max-width:none}.root{background:#fff2bb;padding:10px;border-radius:12px;font-weight:bold}
+.row+details{margin-top:8px}
+.face{background-image:url(world-oc.png);background-size:200% 200%}.face{width:58px;height:58px;flex:none;object-fit:cover;border-radius:18px;background-color:#dbebff;display:grid;place-items:center}.face.f1{background-position:right top}.face.f2{background-position:left bottom}.face.fplain{background-image:none}
+.tabs{display:flex;background:#e5eaf1;border-radius:15px;padding:4px;margin-bottom:12px;position:sticky;top:0;z-index:2}
+.tabs button{flex:1;background:transparent;padding:9px 0;font-size:15px}.tabs .active{background:white;box-shadow:0 2px 6px #17375814}
+.upload{position:relative;overflow:hidden;cursor:pointer}.upload input{opacity:0;position:absolute;inset:0;cursor:pointer;margin:0}
+.cast{margin-top:10px}.cast .item{box-shadow:0 2px 8px #213e5e0e}
+.art img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;border-radius:inherit}
+.art .change{position:absolute;bottom:9px;right:9px;font-size:13px;padding:6px 12px}
+.star{display:inline-block;margin:4px 5px 4px 0;background:#ffea99;padding:6px 9px;border-radius:10px;font-size:13px}
+.item .face{flex:0 0 58px;display:grid;place-items:center}.item span:not(.face){overflow-wrap:anywhere}
+#controls{padding:0;margin:8px 0;border:0;min-width:0}#pad{background:#deebfc;padding:8px;border-radius:16px}#pad .row{gap:4px}#pad button{padding:8px;white-space:nowrap;font-size:14px}#pad button:disabled{opacity:.55}#pad [aria-pressed=true]{background:#ffce45}#color{padding:2px;width:44px;height:34px;flex:none}#size{flex:1;padding:0}#sheet{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;border-radius:8px;margin:8px auto 0}
+#pad.expanded{position:fixed;inset:0;overflow:auto;z-index:12;border-radius:0}#pad.expanded #sheet{max-width:min(100%,max(280px,calc(150dvh - 240px)))}.thumb{display:block;width:100%;border:1px solid #dde4ee;border-radius:10px;margin:8px 0}.item .thumb{width:28%;margin:0}
+.coach{padding:12px;border-radius:12px;background:#dbebff}.coach .wide{margin-top:4px}.thumb+details,section details{margin-top:10px}
+
+.art.town-cover{background:url(assets/cover-sky-town.jpg) center/cover no-repeat}

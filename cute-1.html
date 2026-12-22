@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F4F5F7"><title>CurioLab · 萌妹感 · 01–03 步</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#171D2A;font-family:'Noto Sans SC','PingFang SC',sans-serif;font-size:14px}
+main{width:2142px;padding:28px 28px 35px;background:white}
+.grid{display:grid;grid-template-columns:repeat(5,390px);gap:34px}
+h1,h2,h3,h4,p{margin:0}h1{font-size:27px;font-weight:900;line-height:1.3;margin-bottom:4px}
+.lead{font-size:13px;color:#505B6B;margin-bottom:23px} h2{font-size:12px;line-height:18px;margin-bottom:8px}
+.phone{width:390px;height:844px;border:1.5px solid #202738;border-radius:28px;background:#F4F5F7;overflow:hidden;display:flex;flex-direction:column}
+.status{height:33px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 23px;font-size:13px}
+.status div{display:flex;align-items:center;gap:4px}header{height:49px;flex:none;padding:0 16px;display:flex;align-items:center;justify-content:space-between}
+header h3{font-size:19px;font-weight:900}.stub{width:38px}.round{display:flex;width:38px;height:38px;flex:none;align-items:center;justify-content:center;border-radius:50%}
+.back{background:white}.body{padding:8px 16px 0;display:flex;gap:12px;flex-direction:column}
+.hero,.choice,.card{border-radius:18px}.hero{padding:14px;display:flex;gap:10px;align-items:center;background:#FFE6CF;border:1px solid #202738}
+.intro img{width:98px;height:103px;object-fit:contain;margin-left:auto}.hero h4{font-size:23px;font-weight:900;margin:5px 0}.hero p{color:#505B6B;font-size:13px}
+.badge{display:inline-flex;border-radius:99px;align-items:center;justify-content:center;padding:3px 8px;font-size:11px;font-weight:700;white-space:nowrap}
+.orange{background:#FFE6CF}.blue{background:#DBEBFF}.solid-orange{background:#FF891F}
+.hero .badge{background:#FF891F}.group-title{font-size:17px;font-weight:900;margin-top:1px}
+.choice{background:white;border:1px solid #DCE1E7;height:65px;display:flex;gap:10px;align-items:center;padding:10px 12px}
+.choice.novice{background:#FFF2BB;border-color:#202738}.choice div:nth-child(2){flex:1}.choice b{font-size:15px}.choice p,.course-title p,.previews p{color:#505B6B;font-size:12px;line-height:1.4;margin-top:2px}
+.card{background:#fff;padding:13px}.style-preview{display:flex;flex-direction:column;gap:9px}.previews{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.previews div{background:#F8F9FB;border-radius:10px;padding:7px}.previews b{font-size:13px}.previews img{width:100%;height:75px;object-fit:contain;border-radius:8px}
+.tabs{display:flex;gap:7px;padding:0 0 1px}.tab{height:31px;padding:5px 12px;border-radius:99px;background:#E9EDF2;font-weight:700;font-size:12px;white-space:nowrap}
+.tab.active{background:#FFCD25;border:1px solid #202738}
+.course-title{display:flex;gap:9px;align-items:center}.course-title b{font-size:16px}.course-title p{margin:3px 0 0}.chapter{display:flex;align-items:center;gap:9px;margin-top:10px}
+.track{height:5px;background:#E9EDF2;width:100%;border-radius:99px;overflow:hidden}.track span{display:block;height:5px;background:#FF891F;border-radius:99px}
+.steps{padding:12px 13px 8px}.steps h4{font-size:17px;font-weight:900;padding-bottom:5px}
+.step{display:grid;grid-template-columns:111px 1fr;gap:9px;align-items:center;min-height:76px;padding:6px 0;border-bottom:1px solid #DCE1E7}
+.step:last-child{border-bottom:0}.step img{width:111px;height:62px;object-fit:contain;background:#fff8f5;border-radius:9px}
+.steps.large .step{grid-template-columns:124px 1fr;min-height:103px}.steps.large img{width:124px;height:82px}
+.step-info{min-width:0}.step-title{display:flex;align-items:center;gap:5px}.step-title b{font-size:13px;line-height:1.25}
+.index{width:22px;height:22px;flex:none;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}.index-0{background:#FFF2BB}.index-1{background:#FFE6CF}.index-2{background:#DCF7E6}
+.step p{margin-top:3px;font-size:12px;line-height:1.35;color:#505B6B}
+.tip{display:flex;align-items:center;gap:9px;padding:8px 12px}.tip p{font-size:12px;line-height:1.4;color:#505B6B}.tip .round{width:31px;height:31px}
+footer{margin-top:auto;flex:none;background:white;padding:5px 15px 7px;display:flex;align-items:center;flex-direction:column;gap:8px}
+.cta{width:100%;height:51px;display:flex;align-items:center;justify-content:center;gap:12px;border-radius:99px;background:#FF891F;font-size:15px}
+.cta.yellow{background:#FFCD25}.home-indicator{height:4px;width:115px;border-radius:99px;background:#171D2A}
+</style>
+<link href="site.css" rel="stylesheet"><link href="mobile-chrome.css?v=2" rel="stylesheet"><script src="mobile-preview.js" defer></script><script src="site.js?v=2" defer></script></head>
+<body data-page="cute-1" class="makeup"><main id="screen" class="web-stage" aria-label="萌妹感 · 01–03 步" data-flow=""><div class="phone" aria-label="萌妹感 · 01–03 步" data-figma-name="萌妹感 · 01–03 步"><div class="mobile-status" aria-hidden="true"><b>9:41</b><span class="mobile-status-icons"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#171D2A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></svg><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#171D2A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></svg><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#171D2A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10v4"/><path d="M14 10v4"/><path d="M22 14v-4"/><path d="M6 10v4"/><rect x="2" y="6" width="16" height="12" rx="2"/></svg></span></div><header><div class="round back" aria-label="关闭或返回" data-figma-name="关闭或返回"><svg aria-label="X" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></div><h3>基础视觉化教学</h3><span class="stub"></span></header>
+      <div class="body">
+    <div class="tabs" aria-label="眼妆风格" data-figma-name="眼妆风格">
+      <div class="tab active" aria-label="萌妹感 · 6 步" data-figma-name="萌妹感 · 6 步">萌妹感 · 6 步</div>
+      <div class="tab " aria-label="成男感 · 2 页" data-figma-name="成男感 · 2 页">成男感 · 2 页</div>
+    </div>
+    <div class="card lesson-intro" aria-label="教程主卡" data-figma-name="教程主卡">
+      <div class="course-title"><div class="round solid-orange"><svg aria-label="Palette" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></svg></div>
+        <div><b>萌妹感 Cos 眼妆</b><p>橘粉打底与柔和下至，让眼妆更圆润。</p></div>
+      </div>
+      <div class="chapter"><div class="badge orange">01–03 步 / 共 6 步</div><div class="track"><span style="width:50%"></span></div></div>
+    </div>
+    <div class="card steps large" aria-label="分步教学插画" data-figma-name="分步教学插画">
+      <h4>先画底色和轮廓</h4>
+      
+        <div class="step" aria-label="第 1 步 · 打底 · 扩大下至" data-figma-name="第 1 步 · 打底 · 扩大下至">
+          <img src="media/makeup/sweet-01.png" alt="打底 · 扩大下至 · 左侧插画" />
+          <div class="step-info"><div class="step-title"><span class="index index-0">1</span><b>打底 · 扩大下至</b></div><p>用橘粉色打底，再用深棕沿下眼睑向外晕开。</p></div>
+        </div>
+        <div class="step" aria-label="第 2 步 · 勾勒卧蚕 · 加深眼窝" data-figma-name="第 2 步 · 勾勒卧蚕 · 加深眼窝">
+          <img src="media/makeup/sweet-02.png" alt="勾勒卧蚕 · 加深眼窝 · 左侧插画" />
+          <div class="step-info"><div class="step-title"><span class="index index-1">2</span><b>勾勒卧蚕 · 加深眼窝</b></div><p>用红棕轻勾卧蚕下缘，再用刷上余粉加深眼窝。</p></div>
+        </div>
+        <div class="step" aria-label="第 3 步 · 提亮眼窝和卧蚕" data-figma-name="第 3 步 · 提亮眼窝和卧蚕">
+          <img src="media/makeup/sweet-03.png" alt="提亮眼窝和卧蚕 · 左侧插画" />
+          <div class="step-info"><div class="step-title"><span class="index index-2">3</span><b>提亮眼窝和卧蚕</b></div><p>用米色轻扫上眼皮高光区和卧蚕。</p></div>
+        </div>
+    </div>
+    <div class="card tip" aria-label="练习提示" data-figma-name="练习提示"><span class="round blue"><svg aria-label="BookOpen" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span><p>先在一侧薄涂，观察下至与卧蚕边缘，再画另一侧。</p></div></div>
+      <footer><div class="cta " aria-label="继续萌妹感 · 第 4–6 步" data-figma-name="继续萌妹感 · 第 4–6 步"><b>继续萌妹感 · 第 4–6 步</b><svg aria-label="ArrowRight" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></div><div class="home-indicator"></div></footer>
+    </div></main></body></html>
