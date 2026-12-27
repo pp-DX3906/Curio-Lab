@@ -59,13 +59,17 @@ const profile=c=>person(c.id)||{...c,bio:'原始档案暂不可用'}
 const portrait=(c,a,info)=>B(face(c)+'<span>'+esc(c.name)+'<small>'+esc(info)+'</small></span>›',a,c.id,'row item')
 const residents=()=>'<div class="cast">'+cast().map(c=>portrait(profile(c),'role',[c.role,c.location].filter(Boolean).join(' · '))).join('')+'</div>'
 const tabs=p=>'<div class="tabs">'+['desk','explore','archive'].map((q,i)=>B(['我的世界','创作探索','世界档案'][i],q,'',p===q?'active':'')).join('')+'</div>'
-const picture=(o,inner='')=>art(cover(o),(o.photo?'<img alt="自选封面" src="'+esc(o.photo)+'">':'')+inner,o.name)
+const picture=(o,inner='')=>{
+ const sketch=o.sketches?.[o.coverSketch]?.at(-1)
+ if(sketch&&!o.manual&&!o.photo)return '<div class="art own"><img data-version="'+esc(sketch.id)+'" alt="'+esc(sketch.name)+'">'+inner+'</div>'
+ return art(cover(o),(o.photo?'<img alt="自选封面" src="'+esc(o.photo)+'">':'')+inner,o.name)
+}
 const choice=()=>[0,2,3,4].map(i=>B(['云海','','月夜','深海','书店'][i],'pic',i)).join('')
 function current(){
  const first=cast()[0], who=first?profile(first).name:w.person||'主角',place=w.place||'这里',other=cast()[1]?profile(cast()[1]).name:'朋友'
  const memory=G.theme(w)==='memory'
  if(!w.rule)return ['rule',memory?'一段记忆能卖给几个人？':prompt('rule'),'定下第一条规则']
- if(!w.place)return ['place',memory?'人们在哪里交换记忆？':crisis()?'运送晶石的飞艇在哪里停靠？':prompt('place'),'创造地点']
+ if(!w.place)return ['place',w.rule===w.idea?'在「'+w.rule+'」的世界里，你最想去哪里？':memory?'人们在哪里交换记忆？':crisis()?'运送晶石的飞艇在哪里停靠？':prompt('place'),'创造地点']
  if(!first&&!w.person)return ['cast','谁会在「'+place+'」遇到麻烦？','让角色登场']
  if(!w.event)return ['event',memory?who+'在'+place+'认出了自己从没卖过的记忆。'+other+'知道真相吗？':crisis()?who+'在'+place+'发现能源告急。还能撑多久？':who+'来到'+place+'。'+prompt('event'),'写下故事转折']
  if(!w.plan)return ['guide',who+'会怎么做？'+G.feedback(w)[0],'做出选择']
@@ -96,10 +100,11 @@ function pictures(full=false){
 const optionList=(items,current)=>items.map(t=>'<option '+(t===current?'selected':'')+'>'+esc(t)+'</option>').join('')
 function editor(old){
  const links=[w.place,w.asset,w.rule,...cast().map(c=>profile(c).name)].filter(Boolean)
- return head('灵感画板','desk')+'<small>'+(/瀑布/.test(w.idea)?'先画岛和瀑布，保存第一版。再想想水从哪里来。':'先画出想法，再挑一个细节试着改一改。')+'</small>'+
+ return head('灵感画板',w.fresh?'home':'desk')+'<small>'+(/瀑布/.test(w.idea)?'先画岛和瀑布，保存第一版。再想想水从哪里来。':'先画出想法，再挑一个细节试着改一改。')+'</small>'+
  '<fieldset id="controls" disabled><div id="pad"><div class="row"><button id="pen" aria-pressed="true">画笔</button><button id="rub">橡皮</button><button id="type">文字</button><button id="expand">展开</button></div><input hidden id="labelText" maxlength="18" placeholder="输入后点画布放置文字"><div class="row"><input aria-label="颜色" id="color" type="color" value="#245caf"><input aria-label="粗细" id="size" type="range" min="2" max="32" value="7"><button id="undo">撤销</button><button id="redo">重做</button></div><canvas aria-label="绘图区域" id="sheet" width="900" height="600"></canvas></div><label class="wide upload">上传或更换底图<input type="file" id="paper" accept="image/png,image/jpeg,image/webp"></label><small>橡皮只擦画笔和文字。请避开人脸和个人信息。</small></fieldset>'+
- '<p id="artmsg" role="status"></p><label>作品名称<input id="artname" maxlength="36" placeholder="例如：云雾收集塔" value="'+esc(old?.name)+'"></label><div class="grid"><label>作品类型<select id="kind">'+optionList(['场景草图','世界地图','道具设计','生物设计','自由绘制'],old?.type)+'</select></label><label>想探索什么？<select id="topic">'+optionList(Object.keys(WorldArt.prompts))+'</select></label></div>'+
- '<label>关联地点、道具或角色<input id="link" list="links" maxlength="100" placeholder="选择已有设定或自己填写" value="'+esc(old?.link??w.place)+'"><datalist id="links">'+optionList(links)+'</datalist></label>'+
+ '<p id="artmsg" role="status"></p><details class="art-meta"><summary>给画起名、选类型或关联角色（选填）</summary><label>作品名称<input id="artname" maxlength="36" placeholder="例如：云雾收集塔" value="'+esc(old?.name)+'"></label><div><label>作品类型<select id="kind">'+optionList(['场景草图','世界地图','道具设计','生物设计','自由绘制'],old?.type)+'</select></label></div>'+
+ '<label>关联地点、道具或角色<input id="link" list="links" maxlength="100" placeholder="选择已有设定或自己填写" value="'+esc(old?.link??w.place)+'"><datalist id="links">'+optionList(links)+'</datalist></label></details>'+
+ '<label>想探索什么？<select id="topic">'+optionList(Object.keys(WorldArt.prompts))+'</select></label>'+
  card('<small>创作导师 · 根据主题提问，未识别图片</small><h3 id="ask"></h3><p id="tip"></p>','blue')+
  '<label>我画了什么？为什么这样改？（可选）<textarea id="note" maxlength="300"></textarea></label><button id="saveArt" class="cta" disabled>'+(old?'另存为下一版':'保存草图')+'</button><button class="wide" id="download">下载图片</button><small>仅存本机，离开前请保存。原稿可在世界档案中查看。</small>'
 }
@@ -213,8 +218,14 @@ function render(p,x='',restore=false){
  const base=branches().find(m=>m.id===parent)?.text||w.rule||w.idea||w.name
  out=head('影响关系图','desk')+card('<small>从这条设定出发</small><p>'+esc(base)+'</p>','blue')+form(input('text','这会带来什么影响？',p==='node'?n?.text:'')+(!parent?chips(hints[G.theme(w)]||[]):'')+'<small>你可以添加多个不同的后果。</small>','保存影响')+(p==='node'?go('移除此项，保留下级影响','prune',x,'wide'):'');break}
  case 'home':
- out=head('世界构建',host?'exit':'list',B('我的世界','list'))+card(art(0,'<b>你的世界，会是什么样？</b>')+go('＋ 创造新世界','goal'),'hero')+'<small>为小说、游戏、同人或原创角色构建世界</small>'+go('快速体验 · 画一座浮空岛','quick','','wide')+
- go('从角色出发','origin','','wide')+(db.length?'<h2>继续创作</h2>'+row(db[0]):'<h2>从一个「如果」开始</h2>'+B(art(2)+'<span>永夜学院<small>如果施法会失去记忆呢？</small></span>›','goal',2,'row item'))+'<h2>探索灵感</h2><div class="grid">'+template(0)+template(4)+template(3)+(db.length?template(2):'')+'</div>'+nav();break
+ out=head('世界构建',host?'exit':'list',B('我的世界','list'))+
+ '<div class="launch">'+art(0,'<b>你的世界，从哪里开始？</b>','空中小镇')+
+ form('<label>给世界定一条奇妙的规则<input name="idea" required maxlength="120" placeholder="比如，每座岛都会跟着音乐移动"></label>','从这条规则出发')+
+ '<div class="starts">'+B('画画或上传','blank')+B('从角色出发','origin')+'</div>'+
+ B('按游戏、小说等方向创作 ›','goal','','purpose')+'</div>'+
+ (db.length?'<h2>继续创作</h2>'+row(db[0]):'')+
+ '<h2>想找点灵感？</h2><div class="grid">'+template(0)+template(4)+template(3)+template(2)+'</div>'+
+ go('跟着画 · 浮空岛的水从哪里来？','quick','','wide')+nav();break
  case 'goal':
  draft={seed:x,pic:Number(x||0),oc:draft.pending};seed=G.seeds[x]
  out=head('创作目标')+(draft.oc?card('为'+esc(person(draft.oc)?.name)+'创造世界','blue'):'')+(seed?art(x,'',seed[0])+'<h2>'+seed[0]+' · 示例模板</h2>':'')+'<h2>你想用这个世界做什么？</h2><p>选个方向，我们会给你不同的创作提示。</p>'+Object.entries(G.goals).map(([g,v])=>B('<span>'+g+'<small>'+v[3]+'</small></span>›','start',g,'row item')).join('');break
@@ -233,7 +244,7 @@ function render(p,x='',restore=false){
  out=head('更换封面','desk')+picture(w)+'<div class="chips">'+choice()+'</div><label class="wide upload">上传自己的插画<input id="upload" type="file" accept="image/png,image/jpeg,image/webp"></label><p role="status">选择后自动保存到本机。建议使用横版插画。</p>'+go('返回我的世界','desk');break
  case 'draw': out='<div id="drawing">'+editor(gallery()[x]?.at(-1))+'</div>';break
  case 'desk':
- out=head('世界工作台','home',B('作品库','list'))+tabs(p)+scene()+review()+(w.mode==='引导式创作'?challenge():go('继续自由创作','explore'))+
+ out=head('世界工作台','home',B('作品库','list'))+tabs(p)+scene()+review()+(w.mode==='引导式创作'?challenge():go('看看这个世界会发生什么','explore'))+
  pictures()+'<div class="row"><h2>世界居民</h2>'+B('＋ 添加角色','cast')+'</div>'+residents()+(w.person?card(esc(w.person)):'')+(!cast().length&&!w.person?'<p>从图鉴中选一位角色，让故事有个主角。</p>':'')+
  '<h2>世界设定</h2>'+card(keys.slice(0,4).map((k,i)=>B(icon([5,6,3,4][i])+fields[k]+(w[k]||k==='person'&&cast().length?' ✓':''),k==='person'?'cast':'edit',k)).join(''),'tools')+'<details><summary>更多设定与创作方式</summary>'+chips(keys.slice(4).map(k=>fields[k]),'more')+go(w.mode==='自由构建'?'开启引导式创作':'切换自由构建','mode','','wide')+'</details>';break
  case 'explore':{
@@ -273,18 +284,28 @@ function render(p,x='',restore=false){
  const old=gallery()[x]?.at(-1)
  WorldArt.mount(app.querySelector('#drawing'),old,({energy:'能源',memory:'记忆',whale:'生物'})[G.theme(w)]||(/瀑布|雨水/.test(w.idea)?'水源':'自由观察'),meta=>{
  if(page!=='draw'||arg!==x)return
+ if(w.fresh){
+ delete w.fresh
+ w.coverSketch=0
+ if(meta.name!=='灵感草图')w.name=meta.name
+ }
  w.sketches=gallery()
  if(old){w.sketches[x].push(meta);}else w.sketches.push([meta])
  save('保存作品 · '+meta.name+' · '+meta.note)
- render('archive');app.querySelector('[data-version="'+meta.id+'"]')?.scrollIntoView({block:'center'})
+ render('archive');app.querySelector('.thumb[data-version="'+meta.id+'"]')?.scrollIntoView({block:'center'})
  })
  }
+ app.parentElement.scrollTop=0
  scrollTo(0,0)
 }
 app.onclick=e=>{
  let el=e.target.closest('[data-act]');if(!el)return
  let {act:a,x}=el.dataset
  if(a==='preview')return preview(x)
+ if(a==='blank'){
+ w={id:uid(),goal:'自由幻想',mode:'自由构建',pic:0,name:'我的画中世界',idea:'',log:[],fresh:true}
+ return render('draw')
+ }
  if(a==='quick'){
  w={id:uid(),goal:'自由幻想',mode:'引导式创作',seed:'0',town:true,pic:0,name:'云上水源',idea:'浮空岛有一条不停流淌的瀑布。',place:'云上瀑布',log:[]}
  save('创建浮空岛草图练习');return render('draw')
@@ -339,10 +360,16 @@ function commit(){
   if(field.required&&!data[field.name]){
    const error=editor.querySelector('[role=alert]')
    error.hidden=false
-   error.textContent=field.name==='name'?'请填写世界名称。':field.name==='text'?'请填写影响。':'请填写你的方案。'
+   error.textContent=field.name==='idea'?'写下一条规则，或者直接选「画画或上传」。':field.name==='name'?'请填写世界名称。':field.name==='text'?'请填写影响。':'请填写你的方案。'
    field.focus()
    return
   }
+ }
+ if(page==='home'){
+ const name=Array.from(data.idea).slice(0,12).join('')+(Array.from(data.idea).length>12?'…':'')
+ w={id:uid(),goal:'自由幻想',mode:'引导式创作',name,idea:data.idea,rule:data.idea,log:[],pic:G.theme(data)==='memory'?4:0}
+ save('从一句话开始：'+w.idea)
+ return render('desk')
  }
  if(page==='role'){
  const c=person(arg)||cast().find(n=>n.id===arg)
