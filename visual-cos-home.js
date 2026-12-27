@@ -40,7 +40,7 @@ function refresh(){
   layer('已完成 2 / 4 关').textContent='已完成 '+completed+' / '+total+' 步';
   const old=['1. 设计构思','2. 缝制与组装','3. 材料裁剪','4. 作品优化'];
   old.forEach((label,i)=>{
-   const card=layer(label);card.style.backgroundColor=i===active?'#FFE6CF':'#FFFFFF';
+   const card=layer(label);card.style.backgroundColor=i===active?'var(--theme-soft)':'var(--ui-surface)';
    card.style.gap='8px';card.innerHTML=`<img src="visual-assets/${courses[i].image}" alt="" style="width:43px;height:43px;object-fit:cover;border-radius:12px;flex:none"><div style="flex:1;min-width:0"><strong style="display:block;font-size:14px;color:#171D2A">${i+1}. ${names[i]}</strong><span style="font-size:11px;color:#505B6B">${counts[i]} / ${courses[i].steps.length} 步</span></div><span aria-hidden="true" style="font-size:18px;color:#17693D">${done[i]?'✓':'›'}</span>`;
    link(card,next(i),names[i]+'，'+counts[i]+'/'+courses[i].steps.length+'步');
   });

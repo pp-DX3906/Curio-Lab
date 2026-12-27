@@ -59,26 +59,26 @@
   box-shadow:none!important;
 }
 .home-intro [data-layer="四个创作方向"] > div > [data-layer="视觉创作"] {
-  --tile-bg:#f2d0fa;
-  --tile-icon-bg:#e2bcf0;
+  --tile-bg:var(--visual-pink);
+  --tile-icon-bg:var(--visual-icon);
 }
 .home-intro [data-layer="四个创作方向"] > div > [data-layer="角色创造"] {
-  --tile-bg:#f9e18e;
-  --tile-icon-bg:#f3c54d;
+  --tile-bg:var(--character-yellow);
+  --tile-icon-bg:var(--character-icon);
 }
 .home-intro [data-layer="四个创作方向"] > div > [data-layer="世界构建"] {
-  --tile-bg:#c7d9f7;
-  --tile-icon-bg:#83adeb;
+  --tile-bg:var(--world-blue);
+  --tile-icon-bg:var(--world-icon);
 }
 .home-intro [data-layer="四个创作方向"] > div > [data-layer="一起共创"] {
-  --tile-bg:#dcea76;
-  --tile-icon-bg:#bfd34f;
+  --tile-bg:var(--collab-green);
+  --tile-icon-bg:var(--collab-icon);
 }
 .home-intro [data-layer="方向图标"] {
   background-color:var(--tile-icon-bg)!important;
 }
-.home-intro [data-layer="方向图标"] svg { stroke:#202533; }
-.home-intro [data-layer="方向文字"] > div { color:#202533!important; }
+.home-intro [data-layer="方向图标"] svg { stroke:var(--ui-ink); }
+.home-intro [data-layer="方向文字"] > div { color:var(--ui-ink)!important; }
 .home-intro [data-layer="四个创作方向"] > div > div:active {
   filter:brightness(.97);
 }

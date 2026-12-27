@@ -8,6 +8,11 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  const directionTag = direction => {
+    const tag = el('span', 'collab-tag', direction);
+    tag.dataset.direction = direction;
+    return tag;
+  };
   const btn = (cls, text, fn) => { const n = el('button', cls, text); n.type = 'button'; if (fn) n.addEventListener('click', fn); return n; };
   let timer;
   const toast = text => { const n = $('#collab-toast'); if (!n) return; n.classList.remove('error'); n.textContent = text; n.classList.add('show'); clearTimeout(timer); timer = setTimeout(() => n.classList.remove('show'), 2800); };
@@ -38,7 +43,7 @@
       const items = state.helps.filter(h => helpTab === 'all' || h.mine);
       $('#collab-help-count').textContent = state.helps.filter(h => h.mine).length || '';
       if (!items.length) { const empty = el('section', 'collab-card collab-empty'); empty.append(el('h3', '', helpTab === 'mine' ? '还没有我的求助' : '还没有求助'), el('p', '', '从一个具体创作卡点开始，不需要先加入项目。')); list.append(empty); }
-      items.forEach(h => { const card = el('article', 'collab-card collab-help-card'); const top = el('div', 'collab-section-heading'); top.append(el('span', 'collab-tag yellow', h.direction), el('span', 'collab-demo-badge', { waiting: '待反馈', discussing: '讨论中', resolved: '已解决' }[h.status])); card.append(top, el('h3', '', h.title), el('p', '', h.challenge)); const foot = el('div', 'collab-project-footer'); foot.append(el('span', '', `${h.feedback.length} 条反馈 · ${h.mine ? '我的本地求助' : '模拟社区求助'}`), btn('collab-arrow-link', '查看并回应 →', () => location.href = `collab-help.html?id=${h.id}`)); card.append(foot); list.append(card); });
+      items.forEach(h => { const card = el('article', 'collab-card collab-help-card'); const top = el('div', 'collab-section-heading'); top.append(directionTag(h.direction), el('span', 'collab-demo-badge', { waiting: '待反馈', discussing: '讨论中', resolved: '已解决' }[h.status])); card.append(top, el('h3', '', h.title), el('p', '', h.challenge)); const foot = el('div', 'collab-project-footer'); foot.append(el('span', '', `${h.feedback.length} 条反馈 · ${h.mine ? '我的本地求助' : '模拟社区求助'}`), btn('collab-arrow-link', '查看并回应 →', () => location.href = `collab-help.html?id=${h.id}`)); card.append(foot); list.append(card); });
     }
     function renderProjects() {
       const list = $('#collab-project-list'); list.replaceChildren();
@@ -89,7 +94,7 @@
       return;
     }
     if (params.get('demo') === '1' && !help.feedback.length) { help.feedback.push({ id: `peer-${Date.now()}`, author: '阿栗（模拟伙伴）', observation: '你已经写清了想表达的特点和当前尝试。', impact: '目前最需要聚焦的是一个可以比较的小变量。', question: '如果只做两个只改变一处细节的小版本，哪一个比较最能帮助你判断？', demo: true }); help.status = 'discussing'; save(); history.replaceState(null, '', `collab-help.html?id=${help.id}`); }
-    const head = el('section', 'collab-card'); head.append(el('span', 'collab-tag yellow', help.direction), el('h2', '', help.title), el('p', 'collab-local-note', `${{ waiting: '待反馈', discussing: '讨论中', resolved: '已解决' }[help.status]} · ${help.mine ? '我的本地求助' : '模拟求助'} · ${{ members: '仅项目成员（模拟）', community: '社区展示（模拟）' }[help.visibility] || '本地演示'}`));
+    const head = el('section', 'collab-card'); head.append(directionTag(help.direction), el('h2', '', help.title), el('p', 'collab-local-note', `${{ waiting: '待反馈', discussing: '讨论中', resolved: '已解决' }[help.status]} · ${help.mine ? '我的本地求助' : '模拟求助'} · ${{ members: '仅项目成员（模拟）', community: '社区展示（模拟）' }[help.visibility] || '本地演示'}`));
     [['具体卡点', help.challenge], ['我已尝试', help.attempt], ['希望获得', help.expected]].forEach(([t, v]) => { const block = el('div', 'collab-help-block'); block.append(el('strong', '', t), el('p', '', v)); head.append(block); });
     if (help.image) { const img = el('img', 'collab-help-image'); img.src = help.image; img.alt = '求助草稿'; head.append(img); }
     detail.append(head);
