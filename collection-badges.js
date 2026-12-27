@@ -4,6 +4,11 @@
   const values = v => Object.values(v || {}).filter(Boolean);
   const written = s => typeof s === 'string' && !!s.trim();
   function achievements(read) {
+    const shelf = read('books');
+    const hasBook = list(shelf?.books ?? shelf).some(b => written(b.title) && list(b.pages).some(p => {
+      const image = Number.isInteger(p.image) ? shelf.images?.[p.image] : p.image;
+      return typeof image === 'string' && /^data:image\/(jpeg|png|webp);base64,.+/i.test(image);
+    }));
     const worlds = list(read('world:v1'));
     const visual = values(read('visual:v1')?.courses).flatMap(c => list(c.records))
       .filter(r => r.id && r.createdAt);
@@ -25,14 +30,14 @@
       [9,'跨界研究员','在一件作品中说明你如何用到两个领域的知识。'],
       [6,'灵感萌芽','保存一幅世界草图，或完成一件视觉作品、一个角色或一个世界的基础设定。',art || oc || world || drawings.some(d => list(d).some(v => v.id)),'create.html','开始创作'],
       [10,'次元连接者','把自己创建的角色带进一个世界，示例角色不计入。',worlds.some(w => list(w.cast).some(c => typeof c.id === 'string' && c.id.startsWith('oc:') && c.id.length > 3)),'world.html','世界构建'],
-      [5,'故事收藏家','完成第一本个人作品书。'],
+      [5,'故事收藏家','上传一张自己的作品，加入作品书并保存。仅自己可见也可以。',hasBook,'#my-artbooks','我的作品书'],
       [11,'小小策展人','首次布置自己的个人展厅。']
     ];
   }
   if (typeof module !== 'undefined' && module.exports) { module.exports = achievements; return; }
 
   const read = key => {
-    try { return JSON.parse(localStorage.getItem('curiolab:' + key)); }
+    try { return JSON.parse(localStorage.getItem(key === 'books' ? 'curiolab-books-v1' : 'curiolab:' + key)); }
     catch { return null; }
   };
   const target = document.querySelector('[data-layer="技能徽章"]');
@@ -58,22 +63,38 @@
   }
   // Badge zero is a valid ID.
   function listIds(ids) { return Array.isArray(ids) ? ids.filter(Number.isInteger) : []; }
-  function show(id) {
+  const seen = new Set(listIds(read('revealed:v1')));
+  function stage(n) {
+    const stars = Array.from({length: 14}, (_,i) =>
+      '<i style="--angle:'+Math.round(i*360/14)+'deg;--reach:'+(106+i%4*9)+'px;--delay:'+(440+i%3*48)+'ms">✦</i>').join('');
+    return '<button class="cb-stage" aria-label="重播徽章动效" data-replay="'+n+'">'+
+      '<span class="cb-rays"></span><span class="cb-medal"><span class="cb-reverse">✦</span>'+
+      [0,1,2,3,4].map(z=>'<span class="cb-edge" style="--z:'+(z*2-4)+'px"></span>').join('')+
+      icon(n)+'</span><span class="cb-stars" aria-hidden="true">'+stars+'</span></button>';
+  }
+  function show(id, mode='open') {
     refresh();
     const item = data.find(d => d[0] === id);
+    const earnedNow = item?.[3] && !seen.has(id);
+    const fullReveal = earnedNow || mode==='replay';
+    modal.className = 'cb-dialog'+(item?.[3] ? ' cb-earned '+(fullReveal?'cb-first':mode==='wear'?'cb-still':'cb-short') : '');
+    if (earnedNow) {
+      seen.add(id);
+      try { localStorage.setItem('curiolab:revealed:v1',JSON.stringify([...seen])); } catch {}
+    }
     const close = '<button class="cb-close" aria-label="关闭">×</button>';
     if (!item) {
       modal.innerHTML = close+'<h2 id="cb-title">我的成就</h2><p>已点亮 '+data.filter(d=>d[3]).length+' / 12 枚 · 最多佩戴 3 枚</p>'+
         ['创作','探索','成长'].map((name,i) => {
           const group = data.slice(i*4,i*4+4);
           return '<h3>'+name+'成就　'+group.filter(d=>d[3]).length+'/4</h3><div class="cb-grid">'+group.map(([n,title,,earned,url]) =>
-            '<button data-id="'+n+'" class="'+(earned?'':'cb-off')+'">'+icon(n)+title+'<small>'+(worn.includes(n)?'佩戴中':earned?'已点亮':url?'未点亮':'即将开放')+'</small></button>').join('')+'</div>';
+            '<button data-id="'+n+'" class="'+(earned?'':'cb-off')+'">'+icon(n)+title+'<small>'+(worn.includes(n)?'佩戴中':earned?(seen.has(n)?'已点亮':'新获得 ✦'):url?'未点亮':'即将开放')+'</small></button>').join('')+'</div>';
         }).join('')+'<p>根据本机现有创作记录点亮。删除记录可能影响徽章状态。</p>';
     } else {
       const [n,title,how,earned,url,dest] = item;
       const full = worn.length===3 && !worn.includes(n);
-      modal.innerHTML = close+'<button class="cb-back">‹ 全部徽章</button><div class="cb-detail">'+icon(n)+
-        '<h2 id="cb-title">'+title+'</h2><b>'+(earned?'已点亮':url?'还差一步？看看条件吧':'即将开放')+'</b><p>'+how+'</p>'+
+      modal.innerHTML = close+'<button class="cb-back">‹ 全部徽章</button><div class="cb-detail">'+(earned?stage(n):'<span class="cb-off">'+icon(n)+'</span>')+
+        '<h2 id="cb-title">'+title+'</h2><b>'+(earned?(earnedNow?'✦ 新徽章已点亮':'已点亮 · 轻点徽章重播'):url?'还差一步？看看条件吧':'即将开放')+'</b><p>'+how+'</p>'+
         (earned?'<button class="cb-action" data-wear="'+n+'" '+(full?'disabled':'')+'>'+(full?'已佩戴 3 枚，请先摘下一枚':worn.includes(n)?'摘下徽章':'佩戴到我的图鉴')+'</button>':'')+
         (url?'<a href="'+url+'">'+(earned?'前往':'去')+dest+' ›</a>':'')+'</div>';
     }
@@ -84,7 +105,16 @@
   }
   modal.onclick = e => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b) {
+      if(e.target.closest('a')) modal.close();
+      return;
+    }
+    if (b.hasAttribute('data-replay')) {
+      const n=Number(b.dataset.replay);
+      show(n,'replay');
+      modal.querySelector('.cb-stage')?.focus({preventScroll:true});
+      return;
+    }
     if (b.classList.contains('cb-close')) return modal.close();
     if (b.classList.contains('cb-back')) return show();
     if (b.hasAttribute('data-id')) return show(Number(b.dataset.id));
@@ -94,7 +124,7 @@
     memory = {worn};
     try { localStorage.setItem('curiolab:'+key, JSON.stringify(memory)); memory=null; warning=''; }
     catch { warning='当前浏览器无法保存佩戴状态，刷新后会重置。'; }
-    show(id);
+    show(id,'wear');
   };
   target.querySelector('[data-layer="推荐"]').textContent='成就徽章';
   target.role='button';
@@ -102,6 +132,10 @@
   target.style.cursor='pointer';
   target.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();show();}};
   target.onclick=bar.onclick=()=>show();
+  window.addEventListener('curiolab:book-saved',()=>{
+    refresh();
+    if (!seen.has(5) && data.some(d=>d[0]===5 && d[3])) show(5);
+  });
   window.addEventListener('pageshow',refresh);
   window.addEventListener('storage',refresh);
   refresh();
