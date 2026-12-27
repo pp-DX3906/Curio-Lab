@@ -99,34 +99,56 @@ dialog.cb-earned {
   content:"";position:absolute;inset:0;clip-path:var(--shape);
   background:linear-gradient(112deg,transparent 40%,#fff9 49%,#fff2 53%,transparent 60%) 100% 50% / 300% 100% no-repeat
 }
-.cb-stars i {
-  position:absolute;top:50%;left:50%;opacity:0;font:20px/1 sans-serif;
-  color:#ffe18f;text-shadow:0 0 8px currentColor
+.cb-date {padding:4px 12px;color:#ffe39d;background:#ffda7412;border:1px solid #ffda7440;border-radius:24px;font-size:13px}
+.cb-stars,.cb-dust {position:absolute;inset:4% 0;pointer-events:none}
+.cb-stars i,.cb-dust i {
+  position:absolute;left:calc(50% + var(--x));top:calc(50% + var(--y));opacity:0;
+  color:var(--hue);font:var(--size)/1 sans-serif;text-shadow:0 0 8px currentColor;
+  transform:translate(-50%,-50%)
 }
-.cb-stars i:nth-child(odd) {color:#a5f9f5;font-size:12px}
-.cb-stars i:nth-child(3n) {color:white}
+.cb-dust i:nth-child(3n),.cb-stars i:nth-child(6n+2){font-size:6px}
+.cb-first .cb-reverse {background:#fff}
+.cb-first .cb-stage::after {
+  content:"";pointer-events:none;position:absolute;inset:0;opacity:0;
+  background:radial-gradient(closest-side,#fff 0%,#eaf7ff 10%,#c6a4ff9c 35%,transparent 85%)
+}
+.cb-medal {height:auto}
 @media (prefers-reduced-motion:no-preference) {
-  .cb-first .cb-medal {animation:cb-reveal 1120ms cubic-bezier(.24,.62,.26,1) both}
-  .cb-first .cb-rays {animation:cb-light 1400ms ease-out both}
-  .cb-first .cb-stars i {animation:cb-spark 800ms var(--delay) ease-out both}
-  .cb-first .cb-icon:after {animation:cb-shine 680ms 680ms both}
-  .cb-first .cb-detail>:not(.cb-stage) {animation:cb-enter 320ms 640ms both}
-  .cb-short .cb-medal {animation:cb-look 480ms ease-out}
+  .cb-first .cb-stage:after {animation:cb-core 1100ms ease-in-out both}
+  .cb-first .cb-medal {animation:cb-reveal 1560ms cubic-bezier(.33,0,.32,1) both,cb-float 4200ms 1560ms ease-in-out infinite}
+  .cb-first .cb-stage .cb-icon {animation:cb-color 1560ms both}
+  .cb-first .cb-rays {animation:cb-light 1650ms ease-out both}
+  .cb-first .cb-stars i {animation:cb-spark 840ms var(--wait) ease-out both}
+  .cb-first .cb-icon:after {animation:cb-shine 740ms 1180ms both}
+  .cb-first .cb-detail>:not(.cb-stage) {animation:cb-enter 400ms 1200ms both}
+  .cb-short .cb-medal {animation:cb-look 480ms ease-out,cb-float 4200ms 480ms ease-in-out infinite}
+  .cb-still .cb-medal {animation:cb-float 4200ms ease-in-out infinite}
   .cb-short .cb-icon:after {animation:cb-shine 520ms both}
+  .cb-dust i {animation:cb-drift var(--period) var(--wait) ease-in-out infinite}
+  .cb-first .cb-dust i {animation-delay:calc(1280ms + var(--wait))}
 }
+@keyframes cb-core {0%{opacity:.8;transform:scale(.52)}34%{opacity:1;transform:scale(.98)}64%{opacity:.48;transform:scale(1.25)}100%{opacity:0;transform:scale(1.5)}}
 @keyframes cb-reveal {
-  0% {transform:translateY(20px) rotateY(-180deg) scale(.42);opacity:0}
-  23% {transform:rotateY(-164deg) scale(.78);opacity:1}
-  57% {transform:rotateY(18deg) rotateZ(-5deg) scale(1.1)}
-  80% {transform:rotateY(-8deg) scale(.97)}
+  0%,20% {visibility:hidden;opacity:0;transform:rotateY(-180deg) scale(.46)}
+  21% {visibility:visible;opacity:.05;transform:rotateY(-180deg) scale(.46)}
+  43% {opacity:1;transform:rotateY(-174deg) scale(.96)}
+  65% {transform:rotateY(14deg) rotateZ(-4deg) scale(1.09)}
+  83% {transform:rotateY(-6deg) scale(.98)}
   100% {transform:rotateY(0)}
 }
-@keyframes cb-look {from{transform:rotateY(-64deg) scale(.85)}65%{transform:rotateY(12deg)}to{transform:rotateY(0)}}
-@keyframes cb-light {0%{opacity:0;transform:scale(1.4)}28%{opacity:.6;transform:scale(.72)}52%{opacity:1;transform:scale(1.6) rotate(12deg)}100%{opacity:.5;transform:rotate(24deg)}}
-@keyframes cb-spark {
-  from{transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-40px) scale(.2);opacity:0}
-  35%{opacity:1}
-  to{transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(-1 * var(--reach))) scale(.7);opacity:0}
+@keyframes cb-color {0%,54%{filter:brightness(0) invert(1) drop-shadow(0 0 16px white)}72%,100%{filter:none}}
+@keyframes cb-float {0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -8px;rotate:1.5deg}}
+@keyframes cb-drift {
+  0%,100%{opacity:0;transform:translate(-50%,8px) scale(.6)}
+  40%{opacity:.86;transform:translate(-50%,-4px) scale(1)}
+  80%{opacity:.32;transform:translate(4px,-12px) scale(.85)}
 }
+@keyframes cb-light {0%{opacity:0;transform:scale(.65)}40%{opacity:.65;transform:scale(1.1)}60%{opacity:1;transform:scale(1.55) rotate(12deg)}100%{opacity:.5;transform:rotate(24deg)}}
+@keyframes cb-spark {
+  from{left:50%;top:50%;transform:translate(-50%,-50%) scale(.2);opacity:0}
+  35%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}
+  to{transform:translate(-50%,-140%) scale(.45) rotate(55deg);opacity:0}
+}
+@keyframes cb-look {from{transform:rotateY(-64deg) scale(.85)}65%{transform:rotateY(12deg)}to{transform:rotateY(0)}}
 @keyframes cb-shine {from{background-position:100% 50%}to{background-position:0% 50%}}
 @keyframes cb-enter {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}

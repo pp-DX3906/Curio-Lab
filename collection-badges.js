@@ -64,13 +64,31 @@
   // Badge zero is a valid ID.
   function listIds(ids) { return Array.isArray(ids) ? ids.filter(Number.isInteger) : []; }
   const seen = new Set(listIds(read('revealed:v1')));
+  const dates = read('badge-dates:v1') || {};
+  function stamp(n, earned) {
+    if (!dates[n]) {
+      dates[n] = {time:Date.now(),earned};
+      try { localStorage.setItem('curiolab:badge-dates:v1',JSON.stringify(dates)); } catch {}
+    }
+    const date = new Date(dates[n].time);
+    if (!Number.isFinite(date.getTime())) return '';
+    return '<time class="cb-date">'+(dates[n].earned?'获得于 ':'首次记录于 ')+
+      date.toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'})+'</time>';
+  }
   function stage(n) {
-    const stars = Array.from({length: 14}, (_,i) =>
-      '<i style="--angle:'+Math.round(i*360/14)+'deg;--reach:'+(106+i%4*9)+'px;--delay:'+(440+i%3*48)+'ms">✦</i>').join('');
+    const colors=['#ffdc60','#81ffdf','#ff92ce','#94dfff','#ffab66','#cfadff'];
+    const particles=(count,idle)=>Array.from({length:count},(_,i)=>{
+      const a=2*Math.PI*(i+.25)/count;
+      const r=idle?(.82+i%3*.055):(.87+i%4*.055);
+      const style='--x:'+(Math.cos(a)*r*48).toFixed(2)+'%;--y:'+(Math.sin(a)*r*47).toFixed(2)+
+        '%;--hue:'+colors[(i+n)%6]+';--wait:'+(idle?i*90:920+i%4*32)+'ms;--period:'+(2600+i%5*390)+'ms;--size:'+(idle?8+i%3*3:14+i%4*4)+'px';
+      return '<i style="'+style+'">'+['✦','●','✧','✦','◆','✶'][i%6]+'</i>';
+    }).join('');
     return '<button class="cb-stage" aria-label="重播徽章动效" data-replay="'+n+'">'+
-      '<span class="cb-rays"></span><span class="cb-medal"><span class="cb-reverse">✦</span>'+
+      '<span class="cb-rays"></span><span class="cb-medal"><span class="cb-reverse"></span>'+
       [0,1,2,3,4].map(z=>'<span class="cb-edge" style="--z:'+(z*2-4)+'px"></span>').join('')+
-      icon(n)+'</span><span class="cb-stars" aria-hidden="true">'+stars+'</span></button>';
+      icon(n)+'</span><span class="cb-stars" aria-hidden="true">'+particles(18,false)+
+      '</span><span class="cb-dust" aria-hidden="true">'+particles(10,true)+'</span></button>';
   }
   function show(id, mode='open') {
     refresh();
@@ -94,7 +112,7 @@
       const [n,title,how,earned,url,dest] = item;
       const full = worn.length===3 && !worn.includes(n);
       modal.innerHTML = close+'<button class="cb-back">‹ 全部徽章</button><div class="cb-detail">'+(earned?stage(n):'<span class="cb-off">'+icon(n)+'</span>')+
-        '<h2 id="cb-title">'+title+'</h2><b>'+(earned?(earnedNow?'✦ 新徽章已点亮':'已点亮 · 轻点徽章重播'):url?'还差一步？看看条件吧':'即将开放')+'</b><p>'+how+'</p>'+
+        '<h2 id="cb-title">'+title+'</h2><b>'+(earned?(earnedNow?'✦ 新徽章已点亮':'已点亮 · 轻点徽章重播'):url?'还差一步？看看条件吧':'即将开放')+'</b>'+(earned?stamp(n,mode==='book'):'')+'<p>'+how+'</p>'+
         (earned?'<button class="cb-action" data-wear="'+n+'" '+(full?'disabled':'')+'>'+(full?'已佩戴 3 枚，请先摘下一枚':worn.includes(n)?'摘下徽章':'佩戴到我的图鉴')+'</button>':'')+
         (url?'<a href="'+url+'">'+(earned?'前往':'去')+dest+' ›</a>':'')+'</div>';
     }
@@ -134,7 +152,7 @@
   target.onclick=bar.onclick=()=>show();
   window.addEventListener('curiolab:book-saved',()=>{
     refresh();
-    if (!seen.has(5) && data.some(d=>d[0]===5 && d[3])) show(5);
+    if (!seen.has(5) && data.some(d=>d[0]===5 && d[3])) show(5,'book');
   });
   window.addEventListener('pageshow',refresh);
   window.addEventListener('storage',refresh);
