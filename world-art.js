@@ -114,5 +114,6 @@ async function removeUnused(removed,others){
  const t=(await database).transaction('versions','readwrite')
  del.forEach(i=>t.objectStore('versions').delete(i))
 }
-return {mount,loadImages,prompts,removeUnused}
+return {mount,loadImages,prompts,removeUnused,preview:async id=>(await store(id)).preview}
 })()
+
