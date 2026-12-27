@@ -89,7 +89,7 @@ function pictures(full=false){
  (!gallery().length?'<small>画个草图、上传手绘照片，或继续用文字创作。</small>':
  gallery().map((a,i)=>{
  const v=a.at(-1)
- return full?card('<h3>'+esc(v.name)+'</h3><small>'+esc([v.type,v.source,v.link].filter(Boolean).join(' · '))+'</small>'+thumb(v)+'<p>'+esc(v.note)+'</p>'+(a.length===1?'<div class="coach"><small>下一步 · 根据你选的主题</small><p>'+esc(WorldArt.prompts[v.topic]?.[0])+'</p>'+B('继续修改，保留第一版','draw',i,'wide')+'</div>':B('继续修改','draw',i,'wide'))+(a.length>1?'<details><summary>比较改动 · 共 '+a.length+' 版</summary>'+a.map((r,j)=>'<h3>第 '+(j+1)+' 版 · '+esc(r.source)+'</h3>'+thumb(r)+'<p>'+esc(r.note)+'</p>').join('')+'</details>':'')):
+ return full?card('<h3>'+esc(v.name)+'</h3><small>'+esc([v.type,v.source,v.link].filter(Boolean).join(' · '))+'</small>'+thumb(v)+'<p>'+esc(v.note)+'</p>'+(a.length===1?'<div class="coach"><small>下一步 · 根据你选的主题</small><p>'+esc(WorldArt.prompts[v.topic]?.[0])+'</p>'+B('继续修改，保留第一版','draw',i,'wide')+'</div>':B('继续修改','draw',i,'wide')) +B('用这幅画制作成长卡','growth',i,'wide')+(a.length>1?'<details><summary>比较改动 · 共 '+a.length+' 版</summary>'+a.map((r,j)=>'<h3>第 '+(j+1)+' 版 · '+esc(r.source)+'</h3>'+thumb(r)+'<p>'+esc(r.note)+'</p>').join('')+'</details>':'')):
  B(thumb(v)+'<span>'+esc(v.name)+'<small>'+esc(v.source)+' · 第 '+a.length+' 版</small></span>›','draw',i,'row item')
  }).join(''))
 }
@@ -104,6 +104,92 @@ function editor(old){
  '<label>我画了什么？为什么这样改？（可选）<textarea id="note" maxlength="300"></textarea></label><button id="saveArt" class="cta" disabled>'+(old?'另存为下一版':'保存草图')+'</button><button class="wide" id="download">下载图片</button><small>仅存本机，离开前请保存。原稿可在世界档案中查看。</small>'
 }
 
+function perspective(c){
+ const who=profile(c).name
+ const place=c.location||w.place
+ return who+(c.role?'是'+c.role:'')+'。'+(place?'在'+place+'，':'')+
+ (w.rule?'「'+w.rule+'」会给'+who+'带来什么麻烦？':'如果这里突然发生变化，'+who+'最想保护什么？')
+}
+function growth(index){
+ const versions=gallery()[index]||[]
+ const latest=versions.at(-1)
+ const saved=w.cards?.[latest?.id||index]
+ const question=WorldArt.prompts[latest?.topic]?.[0]||
+  (cast().length?perspective(cast()[0]):w.rule||w.event?G.feedback(w)[0]:'我想创造一个怎样的世界？')
+ const field=(name,label,value)=>'<label>'+label+'<textarea name="'+name+'" maxlength="500">'+esc(value)+'</textarea></label>'
+ return head('我的创作成长卡','archive')+'<h2>'+esc(w.name)+'</h2>'+
+ (latest?card('<h3>'+esc(latest.name)+'</h3>'+(versions.length>1?'第一版'+thumb(versions[0])+'第 '+versions.length+' 版':'我的草图')+thumb(latest)):'')+
+ '<small>改成自己的话吧。只会保存到这台设备，不会自动发布。</small>'+
+ field('question','我在想',saved?.question??question)+
+ field('choice','我的设计或改动',saved?.choice??(latest?.note||w.plan||w.event||w.rule||w.idea))+
+ field('thought','我发现了什么？还有什么想试？（选填）',saved?.thought??w.reply)+
+ '<p role="status"></p>'+go('保存并预览成长卡','preview',index)+
+ '<div id="result"></div>'
+}
+async function preview(index){
+ const area=app.querySelector('#result'),status=app.querySelector('[role=status]')
+ const data=Object.fromEntries([...app.querySelectorAll('textarea')].map(t=>[t.name,t.value.trim()]))
+ if(!data.choice){status.textContent='先写下一个自己的想法吧。';return}
+ w.cards={...w.cards,[gallery()[index]?.at(-1)?.id||index]:data}
+ save('整理创作成长卡')
+ const note=volatile?'本机空间不足，修改未保存。':'已保存在本机。'
+ status.textContent=note+'正在制作图片…'
+ const versions=gallery()[index]||[]
+ const selected=versions.length>1?[versions[0],versions.at(-1)]:versions
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+ const items=[]
+ let y=85
+ function line(text,size,bold=false,color='#172743'){
+  const font=(bold?'bold ':'')+size+'px "PingFang SC","Microsoft YaHei",sans-serif'
+  ctx.font=font
+  let row=''
+  function flush(){items.push({row,font,color,y});y+=size*1.45;row=''}
+  for(const ch of text){
+   if(ch==='\n'){flush();continue}
+   if(ctx.measureText(row+ch).width>920)flush()
+   row+=ch
+  }
+  flush()
+ }
+ try{
+  line('CurioLab    /    世界构建     ·     我的创作成长卡',34,true,'#315caa')
+  y+=35
+  line(w.name,58,true)
+  const images=await Promise.all(selected.map(async v=>{
+   const img=new Image()
+   img.src=await WorldArt.preview(v.id)
+   await img.decode()
+   return img
+  }))
+  const top=y,width=images.length===2?450:920
+  if(images.length)y+=width*2/3+88
+  for(const [label,value] of [['我在想',data.question],['我的设计',data.choice],['我的发现与下一步',data.thought]]){
+   if(!value)continue
+   y+=32
+   line(label,35,true,'#315caa')
+   y+=10
+   line(value,42)
+  }
+  canvas.width=1080;canvas.height=Math.ceil(y+55)
+  ctx.fillStyle='#dceaff';ctx.fillRect(0,0,1080,canvas.height)
+  ctx.fillStyle='#fff';ctx.fillRect(30,30,1020,canvas.height-60)
+  ctx.fillStyle='#ff912e';ctx.fillRect(80,109,90,9)
+  for(const t of items){ctx.font=t.font;ctx.fillStyle=t.color;ctx.fillText(t.row,80,t.y)}
+  images.forEach((img,i)=>{
+   const left=80+i*470
+   ctx.drawImage(img,left,top,width,width*2/3)
+   ctx.font='32px sans-serif';ctx.fillStyle='#315caa'
+   ctx.fillText('第 '+(i?versions.length:1)+' 版',left,top+width*2/3+45)
+  })
+  const url=canvas.toDataURL('image/png')
+  if(!area.isConnected||[...app.querySelectorAll('textarea')].some(t=>data[t.name]!==t.value.trim()))return
+  if(!url.startsWith('data:image/png'))throw Error()
+  area.innerHTML='<img class="thumb" alt="成长卡预览"><p>请检查图片和文字，避免透露个人信息。</p><a class="wide" download="我的创作成长卡.png">下载成长卡图片</a><small>也可以长按图片保存，再发给家人或朋友。</small>'
+  area.querySelector('img').src=area.querySelector('a').href=url
+  status.textContent=note
+  area.scrollIntoView({block:'start'})
+ }catch{status.textContent=note+'图片制作失败，请检查草图是否可用，或返回档案制作文字卡。'}
+}
 function render(p,x='',restore=false){
  if(typeof history!=='undefined'&&!restore){
  try{
@@ -159,14 +245,15 @@ function render(p,x='',restore=false){
  if(G.theme(w)==='memory'&&i>0&&i<4)options=[['午夜书店','记忆交易所','回忆修复室'],['小岚 · 记忆保管员','阿禾 · 丢失回忆的旅人'],['朋友认出了被卖掉的回忆','一段记忆出现了两个主人']][i-1]
  if(x==='event'&&cast().length&&G.theme(w)==='memory')options.unshift(profile(cast()[0]).name+'发现自己的记忆正在出售')
  if(x==='person')options.push('星航学徒 · 示例 OC')
- out=head('编辑'+fields[x],'desk')+card('<mark>'+w.goal+'</mark><p>'+prompt(x)+'</p>','blue')+form((x==='idea'?input('name','世界名称',w.name):'')+input(x,fields[x],w[x],true)+(options.length?'<small>点选示例后可自由改写</small>'+chips(options):'')+(x==='rule'&&w.rule?'<small>原来的推演和分支会保留，修改后可以重新检查它们。</small>':''),'保存设定');break}
+ out=head('编辑'+fields[x],'desk')+(x==='event'&&cast().length?card('<h3>换个角色想一想</h3>'+cast().map(c=>'<details><summary>'+esc(profile(c).name)+'</summary><p>'+esc(perspective(c))+'</p></details>').join(''),'yellow'):'')+card('<mark>'+w.goal+'</mark><p>'+prompt(x)+'</p>','blue')+form((x==='idea'?input('name','世界名称',w.name):'')+input(x,fields[x],w[x],true)+(options.length?'<small>点选示例后可自由改写</small>'+chips(options):'')+(x==='rule'&&w.rule?'<small>原来的推演和分支会保留，修改后可以重新检查它们。</small>':''),'保存设定');break}
  case 'guide':{
  let [,title,tip]=G.feedback(w)
  out=head('连锁推演','desk')+chain()+card(mentor(),'blue')+'<details><summary>知识卡 · '+title+'</summary><p>'+tip+'</p></details>'+
  (crisis()?'<h2>你打算怎么做？</h2>'+chips(['铺设太阳能板','限制用电','向邻岛求援','自定义方案'],'plan'):G.theme(w)==='memory'?chips(['调查记忆来源','请朋友一起确认','拒绝这次交易','自定义方案'],'plan'):'')+
  form(input('plan','我的方案',w.plan)+input('reply','会带来什么变化？也可以解释为什么保留矛盾。',w.reply,true),'保存推演')+go('回去修改规则','edit','rule','wide');break}
+ case 'growth': out=growth(x);break
  case 'archive':
- out=head('世界观档案','home')+tabs(p)+scene()+badges()+pictures(true)+residents()+cast().filter(c=>c.tie).map(c=>card(esc(profile(c).name)+' · '+esc(c.tie))).join('')+'<h2>创作脉络</h2>'+chain()+(branches().length?graph():'')+Object.entries({...fields,plan:'我的方案',reply:'影响与反思'}).filter(([k])=>w[k]).map(([k,l])=>card('<div class="row"><h3>'+l+'</h3>'+B('编辑',fields[k]?'edit':'guide',k)+'</div><p>'+esc(w[k])+'</p>')).join('')+'<details><summary>查看创作记录</summary>'+w.log.map(([d,l])=>'<p>'+esc(d)+' '+esc(l)+'</p>').join('')+'</details>'+go(w.done?'查看我的世界':'保存到本机图鉴',w.done?'list':'finish')+go('拟一份共创邀请','invite','','wide')+go('继续完善','desk','','wide');break
+ out=head('世界观档案','home')+tabs(p)+scene()+badges()+go('制作文字成长卡','growth','text','wide')+pictures(true)+residents()+cast().filter(c=>c.tie).map(c=>card(esc(profile(c).name)+' · '+esc(c.tie))).join('')+'<h2>创作脉络</h2>'+chain()+(branches().length?graph():'')+Object.entries({...fields,plan:'我的方案',reply:'影响与反思'}).filter(([k])=>w[k]).map(([k,l])=>card('<div class="row"><h3>'+l+'</h3>'+B('编辑',fields[k]?'edit':'guide',k)+'</div><p>'+esc(w[k])+'</p>')).join('')+'<details><summary>查看创作记录</summary>'+w.log.map(([d,l])=>'<p>'+esc(d)+' '+esc(l)+'</p>').join('')+'</details>'+go(w.done?'查看我的世界':'保存到本机图鉴',w.done?'list':'finish')+go('拟一份共创邀请','invite','','wide')+go('继续完善','desk','','wide');break
  case 'invite':
  out=head('共创邀请','archive')+form(input('invite','邀请草稿 · 仅保存在本机',w.invite||'我正在创作《'+w.name+'》。'+w.idea+'\n想找伙伴一起设计角色和场景，欢迎分享你的想法！',true),'保存邀请草稿')+(host?'<a class="wide" href="collab-home.html">浏览共创社区（不会发布草稿）</a>':'');break
  case 'list':
@@ -175,6 +262,13 @@ function render(p,x='',restore=false){
  app.innerHTML=(volatile?'<p role="alert">本次修改仅在当前页有效，刷新后会丢失。</p>':'')+out
  app.querySelector('header button').ariaLabel='返回'
  WorldArt.loadImages(app)
+ if(p==='growth'){
+  const invalidate=()=>{
+   app.querySelector('#result').replaceChildren()
+   app.querySelector('[role=status]').textContent='修改后请重新保存并预览。'
+  }
+  app.querySelectorAll('textarea').forEach(t=>t.oninput=invalidate)
+ }
  if(p==='draw'){
  const old=gallery()[x]?.at(-1)
  WorldArt.mount(app.querySelector('#drawing'),old,({energy:'能源',memory:'记忆',whale:'生物'})[G.theme(w)]||(/瀑布|雨水/.test(w.idea)?'水源':'自由观察'),meta=>{
@@ -190,6 +284,7 @@ function render(p,x='',restore=false){
 app.onclick=e=>{
  let el=e.target.closest('[data-act]');if(!el)return
  let {act:a,x}=el.dataset
+ if(a==='preview')return preview(x)
  if(a==='quick'){
  w={id:uid(),goal:'自由幻想',mode:'引导式创作',seed:'0',town:true,pic:0,name:'云上水源',idea:'浮空岛有一条不停流淌的瀑布。',place:'云上瀑布',log:[]}
  save('创建浮空岛草图练习');return render('draw')
@@ -293,3 +388,4 @@ window.onpopstate=e=>{
 }
 render(location.hash==='#list'?'list':'home')
 })()
+
