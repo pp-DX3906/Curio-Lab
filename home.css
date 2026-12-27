@@ -26,7 +26,7 @@
 .home-intro h1 { margin:0; font-size:28px; line-height:36px; font-weight:900; }
 
 .home-artwork {
-  /* The yellow panel runs from x=41 to x=1496 within the 1536px image. */
+  /* The yellow panel runs from x=33 to x=1503 within the 1536px image. */
   --art-bleed:var(--space-12);
   --art-panel-width:calc(100% - 2 * var(--art-bleed));
   flex:none;
@@ -36,10 +36,10 @@
 
 .home-artwork > .home-illustration {
   display:block;
-  width:calc(var(--art-panel-width) * 1536 / 1455);
+  width:calc(var(--art-panel-width) * 1536 / 1470);
   max-width:none;
   height:auto;
-  margin-inline-start:calc(var(--art-bleed) - var(--art-panel-width) * 41 / 1455);
+  margin-inline-start:calc(var(--art-bleed) - var(--art-panel-width) * 33 / 1470);
 }
 
 .home-intro [data-layer="四个创作方向"] {
