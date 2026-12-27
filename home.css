@@ -26,7 +26,7 @@
 .home-intro h1 { margin:0; font-size:28px; line-height:36px; font-weight:900; }
 
 .home-artwork {
-  /* The yellow panel runs from x=45 to x=1492 within the 1536px image. */
+  /* The yellow panel runs from x=41 to x=1496 within the 1536px image. */
   --art-bleed:var(--space-12);
   --art-panel-width:calc(100% - 2 * var(--art-bleed));
   flex:none;
@@ -36,10 +36,10 @@
 
 .home-artwork > .home-illustration {
   display:block;
-  width:calc(var(--art-panel-width) * 1536 / 1447);
+  width:calc(var(--art-panel-width) * 1536 / 1455);
   max-width:none;
   height:auto;
-  margin-inline-start:calc(var(--art-bleed) - var(--art-panel-width) * 45 / 1447);
+  margin-inline-start:calc(var(--art-bleed) - var(--art-panel-width) * 41 / 1455);
 }
 
 .home-intro [data-layer="四个创作方向"] {
@@ -59,8 +59,8 @@
   box-shadow:none!important;
 }
 .home-intro [data-layer="四个创作方向"] > div > [data-layer="视觉创作"] {
-  --tile-bg:#ffd4b8;
-  --tile-icon-bg:#f59d72;
+  --tile-bg:#f2d0fa;
+  --tile-icon-bg:#e2bcf0;
 }
 .home-intro [data-layer="四个创作方向"] > div > [data-layer="角色创造"] {
   --tile-bg:#f9e18e;
@@ -71,8 +71,8 @@
   --tile-icon-bg:#83adeb;
 }
 .home-intro [data-layer="四个创作方向"] > div > [data-layer="一起共创"] {
-  --tile-bg:#d2e9b5;
-  --tile-icon-bg:#9bcb69;
+  --tile-bg:#dcea76;
+  --tile-icon-bg:#bfd34f;
 }
 .home-intro [data-layer="方向图标"] {
   background-color:var(--tile-icon-bg)!important;
