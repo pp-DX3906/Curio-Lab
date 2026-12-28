@@ -38,13 +38,12 @@
     return value;
   }
   const actionRoutes = {
-    'home-visual':'visual','home-continue':'map','home-challenge':'map',
-    'academy-back':'academy','map-cut':'task','map-continue':'task','task-back':'map',
+    'home-visual':'visual',
     'academy-hero':'visual','academy-course-orange':'visual','academy-course-yellow':'character',
-    'academy-course-blue':'world?academy=1','academy-map':'map','academy-map-tab':'map','academy-ai':'ai',
+    'academy-course-blue':'world?academy=1','academy-map-tab':'visual-map','academy-ai':'ai',
     'ai-back':'academy','ai-community':'collab-home','community-detail':'collab-project?project=town','detail-back':'collab-home',
-    'create-back':'index','create-workspace':'workspace','workspace-task':'tutorial','workspace-back':'index',
-    'workspace-record':'records','task-ai':'ai',
+    'create-back':'index','create-workspace':'workspace','workspace-back':'index',
+    'workspace-record':'visual-records',
   };
   const nav = {home:'index',academy:'academy',create:'create',community:'collab-home',collection:'collection'};
   function searchable(name,names) {
@@ -79,10 +78,10 @@
     query.focus();
   }
   const search = {
-    'academy-search':()=>searchable('搜索课程',{'视觉创作':'visual','角色创造':'character','世界构建':'world?academy=1','星光主题配饰':'map','材料裁剪':'tutorial','妆造基础':'makeup'}),
+    'academy-search':()=>searchable('搜索课程',{'视觉创作':'visual','角色创造':'character','世界构建':'world?academy=1','技能地图':'visual-map','妆造基础':'makeup'}),
     'community-search':()=>searchable('搜索共创社区',{'空中小镇':'collab-project?project=town','校园奇幻短篇':'collab-project?project=school'}),
-    'collection-search':()=>searchable('搜索作品与技能',{'星光发夹':'records','空中小镇':'world','我的世界':'world#list','原创角色':'character','蓝发 OC':'collection'}),
-    'workspace-menu':()=>searchable('项目工作空间',{'制作清单':'workspace','创作过程记录':'records','阶段反馈':'feedback'}),
+    'collection-search':()=>searchable('搜索作品与技能',{'空中小镇':'world','我的世界':'world#list','原创角色':'character','蓝发 OC':'collection'}),
+    'workspace-menu':()=>searchable('项目工作空间',{'制作清单':'workspace','创作过程记录':'visual-records'}),
   };
   for(const node of screen.querySelectorAll('[data-action]')) {
     const key=node.dataset.action;
@@ -103,15 +102,6 @@
       storage(key,value);update(value);
     });
   }
-  for (const id of ['check1','check2','check3']) {
-    toggle(screen.querySelector('[data-action="'+id+'"]'),id,id==='check1');
-  }
-  const startTask=screen.querySelector('[data-action="task-start"]');
-  if(startTask){
-    const update=()=>{const label=startTask.querySelector('[data-layer="开始任务"]');if(label)label.textContent='继续学习 · 视觉化教学';};
-    if(storage('started'))update();
-    bind(startTask,()=>{if(storage('started'))location.assign(route('tutorial'));else{storage('started',true);update();toast('材料裁剪任务已开始');}});
-  }
   toggle(screen.querySelector('[data-action="detail-save"]'),'saved-town',false,value=>{if(value && document.activeElement?.dataset.action==='detail-save')toast('已收藏空中小镇');});
   const join=screen.querySelector('[data-action="detail-join"]');
   if(join){
@@ -121,20 +111,6 @@
   }
 
   if(page==='index')labels({'角色创造':'character','世界构建':'world','一起共创':'collab-home','热门共创':'collab-project?project=school','创作等级':'collection'});
-  const flow=screen.dataset.flow;
-  if(flow){
-    const {back,next}=JSON.parse(flow);
-    bind(screen.querySelector('[data-figma-name="页面标题栏"]')?.firstElementChild,back);
-    const footer=screen.querySelector('[data-figma-name="底部操作"]');
-    if(footer)bind(footer.firstElementChild,next[1]);
-    labels({
-      '继续已有的星光配饰课程':'map','在技能地图查看进度':'map',
-      '操作演示和任务清单':'task','基础资源 · 星光配饰技能地图':'map','返回项目工作空间':'workspace',
-      '回看我的创作过程':'records','妆造':'makeup','手工':'goal',
-    });
-    if(page==='feedback')bind(layer('附件操作'),()=>selectPhoto(layer('当前上传的布料与纸样')));
-    if(page==='goal')bind(layer('已选参考图'),()=>selectPhoto(layer('已上传的星光发夹参考图')));
-  }
 
   const lessonLinks={
     'cute-1':{'关闭或返回':'makeup','继续萌妹感 · 第 4–6 步':'cute-2','成男感 · 2 页':'masculine-1'},
@@ -157,11 +133,12 @@
     upload.click();
   }
   if(page==='create'){
-    screen.querySelectorAll('[data-layer="项目信息"] [data-layer="输入内容"]').forEach((node,i)=>{
+    screen.querySelectorAll('[data-layer="项目信息"] [data-layer="字段内容"]').forEach((node,i)=>{
       const input=document.createElement('input');
       input.className='web-input';input.setAttribute('aria-label',i===0?'项目名称':'我想完成的作品');
       const name='project-field-'+i;
-      input.value=storage(name)??node.textContent.trim();
+      input.value=storage(name)??'';
+      input.placeholder=i===0?'给项目起个名字':'写下你想完成的作品';
       input.addEventListener('input',()=>storage(name,input.value));
       node.replaceChildren(input);
     });
@@ -170,7 +147,7 @@
   }
   if(page==='workspace'){
     const project=storage('project-field-0');
-    const label=layer('星光主题 · 布艺配饰');
+    const label=layer('项目标题');
     if(project && label)label.textContent=project;
   }
   if(page==='ai'){

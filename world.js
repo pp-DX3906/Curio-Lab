@@ -252,7 +252,7 @@ function render(p,x='',restore=false){
  out=head('创作探索','home')+tabs(p)+challenge()+review()+'<details><summary>知识卡 · '+topic+'</summary><p>'+tip+'</p></details>'+chain()+graph()+go('一起推演','guide','','wide')+badges();break}
  case 'edit':{
  let s=G.seeds[w.seed],i=keys.indexOf(x)
- let options=x==='rule'&&G.theme(w)==='memory'?['记忆只能卖一次','共享记忆需要双方同意']:x==='asset'?['星光发夹 · 视觉创作示例']:x==='rule'&&w.town?['晶石会耗尽','晶石无限再生','天空鲸托起小镇']:x==='event'&&w.town&&!crisis()?['一座神秘浮岛突然出现']:s&&i<4?[s[i+2]]:[]
+ let options=x==='rule'&&G.theme(w)==='memory'?['记忆只能卖一次','共享记忆需要双方同意']:x==='rule'&&w.town?['晶石会耗尽','晶石无限再生','天空鲸托起小镇']:x==='event'&&w.town&&!crisis()?['一座神秘浮岛突然出现']:s&&i<4?[s[i+2]]:[]
  if(G.theme(w)==='memory'&&i>0&&i<4)options=[['午夜书店','记忆交易所','回忆修复室'],['小岚 · 记忆保管员','阿禾 · 丢失回忆的旅人'],['朋友认出了被卖掉的回忆','一段记忆出现了两个主人']][i-1]
  if(x==='event'&&cast().length&&G.theme(w)==='memory')options.unshift(profile(cast()[0]).name+'发现自己的记忆正在出售')
  if(x==='person')options.push('星航学徒 · 示例 OC')
