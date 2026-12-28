@@ -159,6 +159,7 @@
 
 @media (min-width:480px) {
   .web-stage,
+  .reader:not(.reading-wide) > .reader-inner:has(> .mobile-status),
   .collab-app,
   #app:has(> #world-screen) {
     width:390px;

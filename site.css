@@ -92,6 +92,8 @@ body[data-page="academy"] [data-layer="原创角色课程 · 封面"] > [data-la
 .web-dialog button{padding:var(--space-8) var(--space-12);border:0;border-radius:12px;color:var(--ink);font:inherit;text-align:left;background:#f1f3f6;cursor:pointer}
 .web-dialog a{display:block;color:var(--theme-ink);padding:var(--space-8) var(--space-4)}
 @media(min-width:480px){
-  .web-stage{min-height:844px;margin:var(--space-24) auto;border-radius:28px;overflow:hidden;box-shadow:0 10px 38px #2334521c;border:1px solid var(--ui-ink)}
+  .web-stage{min-height:844px;margin:var(--space-24) auto;overflow:hidden}
+  .reader:not(.reading-wide) > .reader-inner:has(> .mobile-status),
+  .web-stage { border-radius:28px;box-shadow:0 10px 38px #2334521c;border:1px solid var(--ui-ink) }
   .web-stage>.authoring-phone,.web-stage>.phone,.visual-capture .web-stage>[data-figma-name],.web-phone{min-height:842px}
 }

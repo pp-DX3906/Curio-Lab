@@ -139,6 +139,16 @@
   function setupCreate() {
     const params = new URLSearchParams(location.search); const editing = state.customProjects.find(p => p.id === params.get('edit'));
     const formNode = $('#collab-create-form');
+    if (!editing && params.get('world')) {
+      let world;
+      try { world=JSON.parse(localStorage.getItem('curiolab:world:v1')).find(w=>w.id===params.get('world')); } catch {}
+      if(world?.invite){
+        const fields=formNode.elements;
+        fields.title.value=('《'+world.name+'》共创招募').slice(0,40);
+        fields.description.value=world.invite.slice(0,300);
+        formNode.prepend(el('p','collab-local-note','已带入世界邀请'+(world.invite.length>300?'的前 300 字':'')+'。原稿保留在世界档案里，确认前请检查内容。'));
+      } else formNode.prepend(el('p','collab-local-note','未找到本机邀请，仍可填写招募。'));
+    }
     if (editing) {
       const firstRole = Object.values(editing.roles)[0];
       const map = { title: editing.title, description: editing.description, goal: editing.goal, deliverable: editing.deliverable, roleName: firstRole.name, task: firstRole.task, skills: firstRole.skills.join('、'), capacity: editing.capacity, tagText: editing.tagText, visibility: editing.visibility };
