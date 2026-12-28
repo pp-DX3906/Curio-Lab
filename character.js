@@ -68,13 +68,58 @@
     try { localStorage.setItem(key,JSON.stringify({...store(),[record.id]:record})); return true; }
     catch { notify('浏览器暂时无法保存角色，请检查存储空间后重试。');return false; }
   }
-  function create(useExample=false) {
+  // 只读取本机最终成果，链接不传照片或心得。
+  const visualId=new URLSearchParams(location.search).get('visual');
+  if (visualId && !active) {
+    let result;
+    try {
+      const data=JSON.parse(localStorage.getItem('curiolab:visual:v1'));
+      result=Object.values(data.courses).flatMap(c=>c.records||[]).find(r=>r.id===visualId && r.kind==='final');
+    } catch {}
+    const start=$('[data-oc-new]');
+    if(!result) notify('未找到本机成果，仍可创建空白角色。');
+    else {
+      const use=start.cloneNode(false);
+      use.removeAttribute('data-oc-new');
+      use.textContent=result.photos?.after?'用最终照片和心得新建角色':'关联视觉成果并新建角色';
+      start.before(use);
+      use.onclick=async()=>{
+        use.disabled=true;
+        let file;
+        if(result.photos?.after)try {
+          file=await new Promise((resolve,reject)=>{
+            const req=indexedDB.open('curiolab-visual-photos-v1');
+            req.onupgradeneeded=()=>req.transaction.abort();
+            req.onerror=req.onblocked=reject;
+            req.onsuccess=()=>{
+              const db=req.result;
+              try {
+                const photo=db.transaction('photos').objectStore('photos').get(result.photos.after);
+                photo.onsuccess=()=>resolve(photo.result);
+                photo.onerror=reject;
+              } catch(e){reject(e)} finally {db.close()}
+            };
+          });
+        } catch {}
+        use.disabled=false;
+        if(active||view!=='home')return;
+        create(false,result);
+        if(active&&file)await readSketch({files:[file]});
+        else if(active)notify(result.photos?.after?'照片暂不可用，已保留成果关联。':'已关联视觉成果，可以继续完善灵感。');
+      };
+    }
+  }
+  function create(useExample=false,source=null) {
     active=globalThis.crypto?.randomUUID?.() || String(Date.now())+'-'+Math.random().toString(36).slice(2);
     records[active]={
       id:active, fields:useExample?{...example}:{}, sketch:'',archived:false,projects:[],updated:Date.now(),
       relations:useExample?[{name:'阿藤',label:'师徒',target:''}]:[],
     };
-    persist(records[active]);
+    if(source) {
+      records[active].visualId=source.id;
+      records[active].fields={idea:String(source.reflection||'').slice(0,300),visualSource:'visual'};
+    }
+    if(!persist(records[active])){delete records[active];active=null;return;}
     history.replaceState(null,'',route(active,'inspiration'));
     render();
   }
@@ -213,8 +258,10 @@
       context.fillStyle='#ffffff';
       context.fillRect(0,0,canvas.width,canvas.height);
       context.drawImage(image,0,0,canvas.width,canvas.height);
+      const previous=record.sketch;
       record.sketch=canvas.toDataURL('image/jpeg',0.77);
-      save(record);if(active===record.id)showSketch(record);
+      if(!save(record))record.sketch=previous;
+      if(active===record.id)showSketch(record);
     } catch { notify('这张图片无法读取，请尝试 JPG 或 PNG。'); }
     finally { URL.revokeObjectURL(url);input.value=''; }
   }
@@ -276,7 +323,7 @@
     if(!record.fields.name?.trim()){notify('归档前请填写角色名称。');location.hash='profile';return;}
     const wasArchived=record.archived;
     record.archived=true;
-    if(save()){window.dispatchEvent(new Event('curiolab:achievement-redirect'));location.assign('collection.html#original-characters');}else record.archived=wasArchived;
+    if(save()){window.dispatchEvent(new Event('curiolab:achievement-redirect'));location.assign('collection.html?v=5#original-characters');}else record.archived=wasArchived;
   });
   window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);});
   render();

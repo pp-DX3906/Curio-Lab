@@ -13,25 +13,38 @@
     const visual = values(read('visual:v1')?.courses).flatMap(c => list(c.records))
       .filter(r => r.id && r.createdAt);
     const characters = values(read('characters:v1')).filter(c => c.archived && c.fields?.name);
-    const joined = values(read('collab:v3')?.projects).some(p =>
+    const collab = read('collab:v3');
+    const helps = list(collab?.helps);
+    const coached = helps.find(h => h.mine === false && list(h.feedback).some(f =>
+      f.userWritten && [f.observation,f.impact,f.question].every(v=>written(v) && v.trim().length>=4)));
+    const revised = helps.find(h => h.mine && list(h.versions).some(v =>
+      written(v.description) && v.description.trim().length>=8 && v.practiceFeedbackId &&
+      list(h.feedback).some(f=>f.id===v.practiceFeedbackId && !f.userWritten)));
+    const helpLink = h => 'collab-help.html?id='+encodeURIComponent(h.id);
+    const joined = values(collab?.projects).some(p =>
       [p.submission,...values(p.versions).flat()].some(s => s?.author === '我（本地创作者）' && s.time));
     const drawings = worlds.flatMap(w => list(w.sketches));
     const world = worlds.some(w => written(w.rule) && written(w.place) && (written(w.person) || list(w.cast).length));
     const art = visual.some(r => r.kind === 'final');
     const oc = characters.length > 0;
+    const source=worlds.find(w=>written(w.rule)&&written(w.place)&&(written(w.person)||list(w.cast).length));
+    const linked=worlds.find(w=>list(w.cast).some(c=>c.id?.startsWith?.('oc:')));
+    const worldURL=w=>w?.id?'world.html?world='+encodeURIComponent(w.id):'world.html';
     return [
-      [0,'灵感画师','在视觉创作中保存一次「最终成果」。',art,'visual-home.html','视觉创作'],
-      [1,'角色造梦师','给角色起个名字，完成角色归档。',oc,'character.html','角色创造'],
-      [2,'世界建筑师','在同一个世界里写下规则、添加地点，让一位居民登场。',world,'world.html','世界构建'],
+      [0,'灵感画师','在视觉创作中保存一次「最终成果」。',art,art?'visual-records.html':'visual-home.html',art?'创作记录':'视觉创作'],
+      [1,'角色造梦师','给角色起个名字，完成角色归档。',oc,characters[0]?.id?'character.html?oc='+encodeURIComponent(characters[0].id)+'#archive':'character.html',oc?'角色档案':'角色创造'],
+      [2,'世界建筑师','在同一个世界里写下规则、添加地点，让一位居民登场。',world,worldURL(source),source?'世界档案':'世界构建'],
       [3,'共创伙伴','以自己的身份在共创项目中提交一版作品。',joined,'collab-home.html','共创社区'],
       [7,'好奇探险家','在视觉创作的同一条记录里留下问题和反思。',visual.some(r => written(r.question) && written(r.reflection)),'visual-records.html','视觉创作记录'],
       [8,'万物关联师','在影响关系图里写下一个影响，再从它出发推演下一层。',worlds.some(w => list(w.nodes).some(n => n.parent && written(n.text) && list(w.nodes).some(a => a.id === n.parent && !a.parent && written(a.text)))),'world.html','世界构建'],
       [4,'精益求精','在灵感画板里修改已有草图，保存新版时写下改动说明。',drawings.some(d => list(d).slice(1).some(v => v.id && written(v.note))),'world.html','世界构建'],
       [9,'跨界研究员','在一件作品中说明你如何用到两个领域的知识。'],
-      [6,'灵感萌芽','完成任意一项创作：保存视觉最终成果、归档角色、保存世界草图、完成世界基础设定、提交共创作品或保存含图片的作品书。',joined || hasBook || art || oc || world || drawings.some(d => list(d).some(v => v.id)),'create.html','开始创作'],
-      [10,'次元连接者','把自己创建的角色带进一个世界，示例角色不计入。',worlds.some(w => list(w.cast).some(c => typeof c.id === 'string' && c.id.startsWith('oc:') && c.id.length > 3)),'world.html','世界构建'],
+      [6,'灵感萌芽','完成任意一项创作：保存视觉最终成果、归档角色、保存世界草图、归档有设定的世界或完成基础设定、提交共创作品或保存含图片的作品书。',joined || hasBook || art || oc || world || worlds.some(w=>w.done && written(w.name) && (written(w.rule)||written(w.idea))) || drawings.some(d => list(d).some(v => v.id)),'create.html','开始创作'],
+      [10,'次元连接者','把自己创建的角色带进一个世界，示例角色不计入。',worlds.some(w => list(w.cast).some(c => typeof c.id === 'string' && c.id.startsWith('oc:') && c.id.length > 3)),worldURL(linked),linked?'世界档案':'世界构建'],
       [5,'故事收藏家','上传一张自己的作品，加入作品书并保存。仅自己可见也可以。',hasBook,'#my-artbooks','我的作品书'],
-      [11,'小小策展人','首次布置自己的个人展厅。']
+      [11,'小小策展人','首次布置自己的个人展厅。'],
+      [12,'灵感助攻手','在别人的求助案例里练习反馈，写下具体观察、影响和一个可以尝试的小实验。',!!coached,coached?helpLink(coached):'collab-help.html?id=demo-role',coached?'反馈记录':'练习反馈'],
+      [13,'蜕变进行时','发起自己的求助，选择一条模拟建议做实验，写下理由，再保存你的新版说明。',!!revised,revised?helpLink(revised):'collab-help.html?new=1',revised?'修改记录':'发起求助']
     ];
   }
   if (typeof module !== 'undefined' && module.exports) { module.exports = achievements; return; }
@@ -52,7 +65,9 @@
   modal.setAttribute('aria-labelledby','cb-title');
   document.body.append(modal);
   if(!target) modal.style.cssText='--page-gutter:24px;--section-gap:16px;--text-gap:8px;--icon-gap:4px;--space-12:12px;--space-16:16px';
-  const icon = id => '<span aria-hidden="true" class="cb-icon" style="background-position:'+ (id%3*50)+'% '+(Math.floor(id/3)*100/3)+'%"></span>';
+  const icon = id => id>=12
+    ? '<span aria-hidden="true" class="cb-icon" style="background-image:url(community-mascots.webp);background-size:200% 100%;background-position:'+(id===12?'left':'right')+' center"></span>'
+    : '<span aria-hidden="true" class="cb-icon" style="background-position:'+ (id%3*50)+'% '+(Math.floor(id/3)*100/3)+'%"></span>';
   let data, worn, memory, warning = '';
   function refresh() {
     listIds(read('revealed:v1')).forEach(n=>seen.add(n));
@@ -70,7 +85,7 @@
       recent.onclick=()=>show();
     }
     const count = data.filter(d => d[3]).length;
-    bar.innerHTML = '<b>成就徽章　'+count+' / 12</b><span>'+worn.map(icon).join('')+'</span>查看 ›';
+    bar.innerHTML = '<b>成就徽章　'+count+' / '+data.length+'</b><span>'+worn.map(icon).join('')+'</span>查看 ›';
     bar.setAttribute('aria-label','查看成就徽章，已点亮'+count+'枚，佩戴中：'+(worn.map(id=>data.find(d=>d[0]===id)[1]).join('、')||'无'));
   }
   // Badge zero is a valid ID.
@@ -115,10 +130,10 @@
     }
     const close = '<button class="cb-close" aria-label="关闭">×</button>';
     if (!item) {
-      modal.innerHTML = close+'<h2 id="cb-title">我的成就</h2><p>已点亮 '+data.filter(d=>d[3]).length+' / 12 枚 · 最多佩戴 3 枚</p>'+
-        ['创作','探索','成长'].map((name,i) => {
+      modal.innerHTML = close+'<h2 id="cb-title">我的成就</h2><p>已点亮 '+data.filter(d=>d[3]).length+' / '+data.length+' 枚 · 最多佩戴 3 枚</p>'+
+        ['创作','探索','成长','互助'].map((name,i) => {
           const group = data.slice(i*4,i*4+4);
-          return '<h3>'+name+'成就　'+group.filter(d=>d[3]).length+'/4</h3><div class="cb-grid">'+group.map(([n,title,,earned,url]) =>
+          return '<h3>'+name+'成就　'+group.filter(d=>d[3]).length+'/'+group.length+'</h3><div class="cb-grid">'+group.map(([n,title,,earned,url]) =>
             '<button data-id="'+n+'" class="'+(earned?'':'cb-off')+'">'+icon(n)+title+'<small>'+(worn.includes(n)?'佩戴中':earned?(seen.has(n)?'已点亮':'新获得 ✦'):url?'未点亮':'即将开放')+'</small></button>').join('')+'</div>';
         }).join('')+'<p>根据本机现有创作记录点亮。删除记录可能影响徽章状态。</p>';
     } else {
@@ -180,7 +195,14 @@
       if (extra.length) modal.querySelector('.cb-detail p').textContent='同时点亮了「'+extra.join('」「')+'」';
       const action=modal.querySelector('.cb-action');
       action.outerHTML='<button class="cb-action cb-close-reward">继续创作</button>';
-      modal.querySelector('.cb-detail a')?.remove?.();
+      const link=modal.querySelector('.cb-detail a');
+      if (link && fresh.some(d=>d[0]===1)) {
+        link.href='world.html#origin';
+        link.textContent='带角色去创造世界 ›';
+      } else if (link && fresh.some(d=>d[0]===2)) {
+        link.href='collab-help.html?new=1&world=1';
+        link.textContent='为世界设定征求建议 ›';
+      } else link?.remove?.();
     };
     if (target || document.querySelector('link[href*="collection-badges.css"]')) return open();
     const css=document.createElement('link');

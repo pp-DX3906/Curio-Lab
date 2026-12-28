@@ -264,7 +264,7 @@ function render(p,x='',restore=false){
  form(input('plan','我的方案',w.plan)+input('reply','会带来什么变化？也可以解释为什么保留矛盾。',w.reply,true),'保存推演')+go('回去修改规则','edit','rule','wide');break}
  case 'growth': out=growth(x);break
  case 'archive':
- out=head('世界观档案','home')+tabs(p)+scene()+badges()+go('制作文字成长卡','growth','text','wide')+pictures(true)+residents()+cast().filter(c=>c.tie).map(c=>card(esc(profile(c).name)+' · '+esc(c.tie))).join('')+'<h2>创作脉络</h2>'+chain()+(branches().length?graph():'')+Object.entries({...fields,plan:'我的方案',reply:'影响与反思'}).filter(([k])=>w[k]).map(([k,l])=>card('<div class="row"><h3>'+l+'</h3>'+B('编辑',fields[k]?'edit':'guide',k)+'</div><p>'+esc(w[k])+'</p>')).join('')+'<details><summary>查看创作记录</summary>'+w.log.map(([d,l])=>'<p>'+esc(d)+' '+esc(l)+'</p>').join('')+'</details>'+go(w.done?'查看我的世界':'保存到本机图鉴',w.done?'list':'finish')+go('拟一份共创邀请','invite','','wide')+go('继续完善','desk','','wide');break
+ out=head('世界观档案','home')+tabs(p)+scene()+badges()+go('制作文字成长卡','growth','text','wide')+pictures(true)+residents()+cast().filter(c=>c.tie).map(c=>card(esc(profile(c).name)+' · '+esc(c.tie))).join('')+'<h2>创作脉络</h2>'+chain()+(branches().length?graph():'')+Object.entries({...fields,plan:'我的方案',reply:'影响与反思'}).filter(([k])=>w[k]).map(([k,l])=>card('<div class="row"><h3>'+l+'</h3>'+B('编辑',fields[k]?'edit':'guide',k)+'</div><p>'+esc(w[k])+'</p>')).join('')+'<details><summary>查看创作记录</summary>'+w.log.map(([d,l])=>'<p>'+esc(d)+' '+esc(l)+'</p>').join('')+'</details>'+go(w.done?'查看我的世界':'保存到本机图鉴',w.done?'list':'finish')+'<a class="wide" href="collab-help.html?new=1&amp;world=1">为世界设定征求建议（模拟反馈） ›</a>'+(host&&w.invite&&!volatile?'<a class="wide" href="collab-project-create.html?world='+encodeURIComponent(w.id)+'">用已保存的邀请起草招募（仅本机） ›</a>':'')+go('拟一份共创邀请','invite','','wide')+go('继续完善','desk','','wide');break
  case 'invite':
  out=head('共创邀请','archive')+form(input('invite','邀请草稿 · 仅保存在本机',w.invite||'我正在创作《'+w.name+'》。'+w.idea+'\n想找伙伴一起设计角色和场景，欢迎分享你的想法！',true),'保存邀请草稿')+(host?'<a class="wide" href="collab-home.html">浏览共创社区（不会发布草稿）</a>':'');break
  case 'list':
@@ -413,6 +413,8 @@ window.onpopstate=e=>{
  if(st.view==='remove'||(['node','add'].includes(st.view)&&st.x&&!branches().some(n=>n.id===st.x)))return render('desk','',true)
  render(st.view,st.x,true)
 }
-render(location.hash==='#list'?'list':'home')
+const requested=new URLSearchParams(location.search).get('world')
+if(requested)w=db.find(o=>o.id===requested)
+render(w?'archive':location.hash==='#origin'?'origin':location.hash==='#list'?'list':'home')
 })()
 
