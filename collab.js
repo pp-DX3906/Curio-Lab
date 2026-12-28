@@ -333,6 +333,7 @@
       current().draft = content; current().tasks[2] = true; current().tasks[3] = number > 1;
       current().notes = [...previousNotes, { text: `提交${role().name}的${submission.version}草稿：${content}`, time: '刚刚', type: number > 1 ? 'version' : 'submission' }];
       if (!save()) { current().notes = previousNotes; return; }
+      window.dispatchEvent(new Event('curiolab:achievement-redirect'));
       $('#collab-dialog').close(); renderWorkspace(); toast('草稿与创作说明已保存在本机'); setTimeout(() => go('collab-feedback'), 450);
     });
     openDialog(form); text.focus();

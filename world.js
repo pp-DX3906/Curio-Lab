@@ -25,7 +25,7 @@ const template=i=>{
 }
 function save(note){
  w.date=new Date().toLocaleDateString('zh-CN');w.log.unshift([w.date,note]);db=[w,...db.filter(o=>o.id!==w.id)]
- try{localStorage.setItem(key,JSON.stringify(db));volatile=false}catch{volatile=true}
+ try{localStorage.setItem(key,JSON.stringify(db));volatile=false;window.dispatchEvent(new Event('curiolab:achievement-save'))}catch{volatile=true}
 }
 function scene(){return picture(w,B('更换封面','cover','','change'))+'<div class="row"><h2>'+esc(w.name)+'</h2>'+B('改名','edit','idea')+'<mark>'+w.goal+'</mark></div>'}
 const crisis=()=>G.theme(w)==='energy'

@@ -13,3 +13,11 @@
   fitPreview();
   window.addEventListener('resize', fitPreview);
 })();
+
+// 创作页复用图鉴的徽章规则。作品数据始终留在原模块。
+if (/\/(world|visual-[\w-]+|character|collab-[\w-]+)\.html$/.test(location.pathname)
+    && !document.querySelector('script[src*="collection-badges.js"]')) {
+  const badges = document.createElement('script');
+  badges.src = 'collection-badges.js?v=4';
+  document.head.append(badges);
+}
