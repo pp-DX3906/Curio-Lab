@@ -28,7 +28,7 @@
       [8,'万物关联师','在影响关系图里写下一个影响，再从它出发推演下一层。',worlds.some(w => list(w.nodes).some(n => n.parent && written(n.text) && list(w.nodes).some(a => a.id === n.parent && !a.parent && written(a.text)))),'world.html','世界构建'],
       [4,'精益求精','在灵感画板里修改已有草图，保存新版时写下改动说明。',drawings.some(d => list(d).slice(1).some(v => v.id && written(v.note))),'world.html','世界构建'],
       [9,'跨界研究员','在一件作品中说明你如何用到两个领域的知识。'],
-      [6,'灵感萌芽','保存一幅世界草图，或完成一件视觉作品、一个角色或一个世界的基础设定。',art || oc || world || drawings.some(d => list(d).some(v => v.id)),'create.html','开始创作'],
+      [6,'灵感萌芽','完成任意一项创作：保存视觉最终成果、归档角色、保存世界草图、完成世界基础设定、提交共创作品或保存含图片的作品书。',joined || hasBook || art || oc || world || drawings.some(d => list(d).some(v => v.id)),'create.html','开始创作'],
       [10,'次元连接者','把自己创建的角色带进一个世界，示例角色不计入。',worlds.some(w => list(w.cast).some(c => typeof c.id === 'string' && c.id.startsWith('oc:') && c.id.length > 3)),'world.html','世界构建'],
       [5,'故事收藏家','上传一张自己的作品，加入作品书并保存。仅自己可见也可以。',hasBook,'#my-artbooks','我的作品书'],
       [11,'小小策展人','首次布置自己的个人展厅。']
@@ -41,22 +41,34 @@
     catch { return null; }
   };
   const target = document.querySelector('[data-layer="技能徽章"]');
-  if (!target) return;
+  
   const key = 'badges:v1';
   const bar = document.createElement('button');
   bar.className = 'cb-profile';
   bar.type = 'button';
-  document.querySelector('[data-layer="创作者身份"]').after(bar);
+  if(target) document.querySelector('[data-layer="创作者身份"]').after(bar);
   const modal = document.createElement('dialog');
   modal.className = 'cb-dialog';
   modal.setAttribute('aria-labelledby','cb-title');
   document.body.append(modal);
+  if(!target) modal.style.cssText='--page-gutter:24px;--section-gap:16px;--text-gap:8px;--icon-gap:4px;--space-12:12px;--space-16:16px';
   const icon = id => '<span aria-hidden="true" class="cb-icon" style="background-position:'+ (id%3*50)+'% '+(Math.floor(id/3)*100/3)+'%"></span>';
   let data, worn, memory, warning = '';
   function refresh() {
+    listIds(read('revealed:v1')).forEach(n=>seen.add(n));
     data = achievements(read);
     const prefs = memory || read(key) || {};
     worn = [...new Set(listIds(prefs.worn))].filter(id => data.some(d => d[0]===id && d[3])).slice(0,3);
+    const recent = document.querySelector('[data-layer="最近获得的徽章"]');
+    if (recent?.querySelector) {
+      const history=read('badge-dates:v1') || {};
+      const latest=data.filter(d=>d[3]).sort((a,b)=>(history[b[0]]?.time||0)-(history[a[0]]?.time||0))[0];
+      const label=recent.querySelector('[data-layer="材料处理 · Lv.1"]');
+      const tip=recent.querySelector('[data-layer="完成学院关卡可解锁更多技能徽章"]');
+      if(label) label.textContent=latest?latest[1]:'灵感萌芽';
+      if(tip) tip.textContent=latest?'轻点查看全部成就徽章':'完成第一件作品，点亮新手徽章';
+      recent.onclick=()=>show();
+    }
     const count = data.filter(d => d[3]).length;
     bar.innerHTML = '<b>成就徽章　'+count+' / 12</b><span>'+worn.map(icon).join('')+'</span>查看 ›';
     bar.setAttribute('aria-label','查看成就徽章，已点亮'+count+'枚，佩戴中：'+(worn.map(id=>data.find(d=>d[0]===id)[1]).join('、')||'无'));
@@ -66,6 +78,7 @@
   const seen = new Set(listIds(read('revealed:v1')));
   const dates = read('badge-dates:v1') || {};
   function stamp(n, earned) {
+    Object.assign(dates,read('badge-dates:v1')||{});
     if (!dates[n]) {
       dates[n] = {time:Date.now(),earned};
       try { localStorage.setItem('curiolab:badge-dates:v1',JSON.stringify(dates)); } catch {}
@@ -133,7 +146,7 @@
       modal.querySelector('.cb-stage')?.focus({preventScroll:true});
       return;
     }
-    if (b.classList.contains('cb-close')) return modal.close();
+    if (b.classList.contains('cb-close') || b.classList.contains('cb-close-reward')) return modal.close();
     if (b.classList.contains('cb-back')) return show();
     if (b.hasAttribute('data-id')) return show(Number(b.dataset.id));
     const id = Number(b.dataset.wear);
@@ -144,17 +157,58 @@
     catch { warning='当前浏览器无法保存佩戴状态，刷新后会重置。'; }
     show(id,'wear');
   };
+  if(target){
   target.querySelector('[data-layer="推荐"]').textContent='成就徽章';
   target.role='button';
   target.tabIndex=0;
   target.style.cursor='pointer';
   target.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();show();}};
   target.onclick=bar.onclick=()=>show();
-  window.addEventListener('curiolab:book-saved',()=>{
+  }
+  // 只在成功保存后比较前后状态，旧作品不补发弹窗。
+  const unlocked = () => achievements(read).filter(d=>d[3]).map(d=>d[0]);
+  let prior = unlocked();
+  const pendingKey = 'curiolab:reward-pending';
+  function celebrate(ids) {
     refresh();
-    if (!seen.has(5) && data.some(d=>d[0]===5 && d[3])) show(5,'book');
-  });
-  window.addEventListener('pageshow',refresh);
-  window.addEventListener('storage',refresh);
+    const fresh = data.filter(d=>d[3] && ids.includes(d[0]) && !seen.has(d[0]));
+    if (!fresh.length) return;
+    const first = fresh.find(d=>d[0]===6) || fresh[0];
+    const extra = fresh.filter(d=>d!==first).map(d=>d[1]);
+    const open = () => {
+      show(first[0]);
+      if (extra.length) modal.querySelector('.cb-detail p').textContent='同时点亮了「'+extra.join('」「')+'」';
+      const action=modal.querySelector('.cb-action');
+      action.outerHTML='<button class="cb-action cb-close-reward">继续创作</button>';
+      modal.querySelector('.cb-detail a')?.remove?.();
+    };
+    if (target || document.querySelector('link[href*="collection-badges.css"]')) return open();
+    const css=document.createElement('link');
+    css.rel='stylesheet';
+    css.href='collection-badges.css?v=3';
+    css.onload=open;
+    document.head.append(css);
+  }
+  function saved(e) {
+    const now=unlocked();
+    const ids=now.filter(n=>!prior.includes(n) && !seen.has(n));
+    prior=now;
+    if (!ids.length) return;
+    ids.forEach(n=>stamp(n,true));
+    if(e?.type==='curiolab:achievement-redirect'){
+      try {sessionStorage.setItem(pendingKey,JSON.stringify(ids));return;} catch {}
+    }
+    if(target) celebrate(ids); else setTimeout(()=>celebrate(ids),0);
+  }
+  window.addEventListener('curiolab:achievement-save',saved);
+  window.addEventListener('curiolab:achievement-redirect',saved);
+  window.addEventListener('curiolab:book-saved',saved);
+  window.addEventListener('pageshow',()=>{prior=unlocked();refresh();});
+  window.addEventListener('storage',()=>{prior=unlocked();refresh();});
   refresh();
+  try {
+    const ids=JSON.parse(sessionStorage.getItem(pendingKey));
+    sessionStorage.removeItem(pendingKey);
+    if (Array.isArray(ids)) celebrate(ids);
+  } catch {}
 })();
