@@ -1,6 +1,7 @@
 /* Module-owned catalog and editable teaching content. */
 const VisualData = {
-  "bangumiCovers": {
+  // Remote Bangumi references. The anime entry image field declares independently supplied local assets.
+  "bangumiCoverUrls": {
     "259": "https://lain.bgm.tv/r/800/pic/cover/l/cf/a0/259_BlBeX.jpg",
     "290": "https://lain.bgm.tv/r/800/pic/cover/l/f9/0f/290_6Qi5Q.jpg",
     "315": "https://lain.bgm.tv/r/800/pic/cover/l/ad/13/315_Z84F1.jpg",

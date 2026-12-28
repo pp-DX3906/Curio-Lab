@@ -45,14 +45,14 @@ function searchResults(q){const cs=C.search(D,q),ids=new Set([...D.roles.filter(
 const animeNameKey = name => name.normalize('NFKC').toLowerCase().replace(/[\p{P}\s]/gu, '');
 const bangumiPath = (path, params={}) => 'api/bangumi/' + path + '?' + new URLSearchParams(params);
 const staticBangumi = document.documentElement.dataset.bangumiAccess === 'static';
-const animeCatalogData = () => import('./bangumi-browser.mjs?v=20261228-4');
+const animeCatalogData = () => import('./bangumi-browser.mjs?v=20261228-5');
 
-function bangumiCover(id, title) {
-  const official = id ? 'https://api.bgm.tv/v0/subjects/' + id + '/image?type=medium' : '';
-  const knownCover = D.bangumiCovers[id];
-  if (knownCover) return blankAnimeCover(knownCover,official);
-  if (staticBangumi) return blankAnimeCover(official);
-  return blankAnimeCover(bangumiPath('cover',id ? {id} : {title}),official);
+function bangumiCover(id, directUrl) {
+  if (directUrl) return posterCover(directUrl);
+  const knownCover = D.bangumiCoverUrls[id];
+  const lookup = 'https://api.bgm.tv/v0/subjects/' + id + '/image?type=medium';
+  if (knownCover) return posterCover(knownCover,{fallback:lookup});
+  return staticBangumi ? posterCover(lookup) : posterCover(bangumiPath('cover',{id}),{fallback:lookup});
 }
 
 function findAnime(query) {
@@ -61,15 +61,16 @@ function findAnime(query) {
 }
 
 function animePoster(entry) {
-  const source = entry.image ? asset(entry.image) : '';
-  const cover = source
-    ? `<img src="${esc(source)}" alt="" loading="lazy">`
-    : bangumiCover(entry.bangumiId,entry.name);
+  const cover = entry.image
+    ? posterCover(asset(entry.image),{local:true})
+    : bangumiCover(entry.bangumiId);
   return `<a class="v-poster" data-anime-id="${esc(entry.id)}" href="${url('characters',{anime:entry.id})}">${cover}<b>${esc(entry.name)}</b></a>`;
 }
 
-function blankAnimeCover(src, fallback='') {
-  return `<span class="v-poster-placeholder" aria-hidden="true">${src? `<img data-bangumi-cover data-cover-fallback="${esc(fallback)}" src="${esc(src)}" alt="" loading="lazy">` : ''}</span>`;
+function posterCover(src, {local=false,fallback=''}={}) {
+  const alternate = fallback ? ` data-cover-fallback="${esc(fallback)}"` : '';
+  const image = src ? `<img data-poster-cover${alternate} src="${esc(src)}" alt="" loading="lazy" decoding="async">` : '';
+  return `<span class="v-poster-placeholder${local ? ' v-poster-local' : ''}" aria-hidden="true">${image}</span>`;
 }
 
 function localAnimeFor(entry) {
@@ -81,7 +82,7 @@ function bangumiPosters(entries, excludeIds=new Set()) {
     if (!Number.isSafeInteger(entry.id) || entry.id <= 0 || typeof entry.name !== 'string') return '';
     const local = localAnimeFor(entry);
     if (local) return excludeIds.has(local.id) ? '' : animePoster(local);
-    const cover = entry.hasCover ? bangumiCover(entry.id) : blankAnimeCover('');
+    const cover = entry.hasCover ? bangumiCover(entry.id,entry.coverUrl) : posterCover();
     return `<a class="v-poster" href="https://bgm.tv/subject/${entry.id}" target="_blank" rel="noopener noreferrer">${cover}<b>${esc(entry.name)}</b></a>`;
   }).join('');
 }
@@ -213,11 +214,11 @@ root.addEventListener('change',async event=>{
 let animeSearchTimer;
 let animeSearchRequest;
 root.addEventListener('load', event => {
-  if (event.target.matches?.('[data-bangumi-cover]')) event.target.classList.add('is-ready');
+  if (event.target.matches?.('[data-poster-cover]')) event.target.classList.add('is-ready');
 },true);
 root.addEventListener('error', event => {
   const image = event.target;
-  if (!image.matches?.('[data-bangumi-cover]')) return;
+  if (!image.matches?.('[data-poster-cover]')) return;
   const fallback = image.dataset.coverFallback;
   if (fallback) {
     delete image.dataset.coverFallback;

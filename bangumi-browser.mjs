@@ -43,7 +43,9 @@ function approvedAnime(record) {
   if (flags.some(tag => typeof tag === 'string' && adultTag.test(tag.trim()))) return null;
   const name = record.name_cn?.trim() || record.name?.trim();
   if (!name || adultTag.test(name)) return null;
-  return {id:record.id,name,originalName:record.name || '',hasCover:!!(record.images?.medium || record.images?.common || record.images?.large)};
+  const coverUrl = [record.images?.medium, record.images?.common, record.images?.large]
+    .find(url => typeof url === 'string' && /^https:\/\/lain\.bgm\.tv\/(?:r\/\d+\/)?pic\/cover\//.test(url));
+  return {id:record.id,name,originalName:record.name || '',hasCover:!!coverUrl,coverUrl};
 }
 
 export async function browseBangumi(path, params={}, signal) {
