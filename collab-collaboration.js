@@ -90,7 +90,13 @@
       const empty = el('section', 'collab-card collab-empty');
       empty.append(el('h3', '', '从一个具体卡点开始'), el('p', '', '说清已尝试的方法和想获得的帮助，再决定是否发布。'), btn('collab-button orange', '发布我的第一个求助', helpForm));
       detail.append(empty);
-      if (params.get('new') === '1') helpForm();
+      if (params.get('new') === '1') {
+        helpForm();
+        if (params.has('world')) {
+          const direction = document.querySelector('#collab-dialog select');
+          if (direction && [...direction.options].some(o=>o.value==='世界构建')) direction.value='世界构建';
+        }
+      }
       return;
     }
     if (params.get('demo') === '1' && !help.feedback.length) { help.feedback.push({ id: `peer-${Date.now()}`, author: '阿栗（模拟伙伴）', observation: '你已经写清了想表达的特点和当前尝试。', impact: '目前最需要聚焦的是一个可以比较的小变量。', question: '如果只做两个只改变一处细节的小版本，哪一个比较最能帮助你判断？', demo: true }); help.status = 'discussing'; save(); history.replaceState(null, '', `collab-help.html?id=${help.id}`); }
@@ -111,7 +117,7 @@
     const form = el('form', 'collab-form'); form.append(el('h2', '', existing ? '编辑模拟同伴反馈' : '撰写模拟同伴反馈'), el('p', 'collab-local-note', '描述具体观察，不替作者做决定；此反馈只用于本地演示。'));
     const fields = {}; [['observation', '具体观察'], ['impact', '影响或感受'], ['question', '开放问题或低成本小实验']].forEach(([key, text]) => { const input = textInput(key, existing?.[key] || '', true); input.required = true; fields[key] = input; form.append(label(text, input)); });
     const submit = btn('collab-button orange', existing ? '保存反馈修改' : '保存模拟反馈'); submit.type = 'submit'; form.append(submit);
-    form.addEventListener('submit', e => { e.preventDefault(); if (Object.values(fields).some(n => n.value.trim().length < 4)) { toast('每一部分请至少写 4 个字'); return; } const f = existing || { id: `user-feedback-${Date.now()}`, author: '我的模拟反馈', userWritten: true }; Object.assign(f, Object.fromEntries(Object.entries(fields).map(([k, n]) => [k, n.value.trim()]))); if (!existing) help.feedback.push(f); help.status = help.status === 'waiting' ? 'discussing' : help.status; if (!save()) return; $('#collab-dialog').close(); renderHelp(); toast('模拟反馈已保存，未发送给真实用户'); }); dialog(form);
+    form.addEventListener('submit', e => { e.preventDefault(); if (Object.values(fields).some(n => n.value.trim().length < 4)) { toast('每一部分请至少写 4 个字'); return; } const f = existing || { id: `user-feedback-${Date.now()}`, author: '我的模拟反馈', userWritten: true }; Object.assign(f, Object.fromEntries(Object.entries(fields).map(([k, n]) => [k, n.value.trim()]))); if (!existing) help.feedback.push(f); help.status = help.status === 'waiting' ? 'discussing' : help.status; if (!save()) return; $('#collab-dialog').close(); renderHelp(); window.dispatchEvent(new Event('curiolab:achievement-save')); toast('模拟反馈已保存，未发送给真实用户'); }); dialog(form);
   }
   function decisionForm(help, feedback) {
     const form = el('form', 'collab-form'); form.append(el('h2', '', '采纳与否，由创作者决定'));
@@ -122,7 +128,8 @@
   function helpVersionForm(help) {
     const form = el('form', 'collab-form'); form.append(el('h2', '', `保存 V${help.versions.length + 1} 实践记录`));
     const note = textInput('description', '', true); note.required = true; note.placeholder = '我实际尝试了什么，最后保留了什么？'; form.append(label('新版说明（必填）', note)); const preview = el('div', 'collab-upload-preview', '可选：上传新版草稿'); let image = null; const picker = imagePicker(preview, data => image = data); form.append(preview, btn('collab-upload-button', '选择新版图片（可选）', () => picker.click()), picker); const submit = btn('collab-button orange', '保存我的新版'); submit.type = 'submit'; form.append(submit);
-    form.addEventListener('submit', e => { e.preventDefault(); if (note.value.trim().length < 8) { toast('请用至少 8 个字说明实际修改'); return; } help.versions.push({ version: `V${help.versions.length + 1}`, description: note.value.trim(), image }); if (!save()) return; $('#collab-dialog').close(); renderHelp(); toast('新版已保存，可以决定是否标记解决'); }); dialog(form);
+    form.addEventListener('submit', e => { e.preventDefault(); if (note.value.trim().length < 8) { toast('请用至少 8 个字说明实际修改'); return; } const practice = help.decisions.find(d => d.accepted && d.reason?.trim().length>=4 && help.feedback.some(f=>f.id===d.feedbackId && !f.userWritten));
+      help.versions.push({ practiceFeedbackId: practice?.feedbackId, version: `V${help.versions.length + 1}`, description: note.value.trim(), image }); if (!save()) return; $('#collab-dialog').close(); renderHelp(); window.dispatchEvent(new Event('curiolab:achievement-save')); toast('新版已保存，可以决定是否标记解决'); }); dialog(form);
   }
   function resolveForm(help) {
     const form = el('form', 'collab-form'); form.append(el('h2', '', '记录这次学到的经验'));

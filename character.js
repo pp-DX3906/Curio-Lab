@@ -278,7 +278,7 @@
     if(!record.fields.name?.trim()){notify('归档前请填写角色名称。');location.hash='profile';return;}
     const wasArchived=record.archived;
     record.archived=true;
-    if(save()){window.dispatchEvent(new Event('curiolab:achievement-redirect'));location.assign('collection.html#original-characters');}else record.archived=wasArchived;
+    if(save()){window.dispatchEvent(new Event('curiolab:achievement-redirect'));location.assign('collection.html?v=5#original-characters');}else record.archived=wasArchived;
   });
   window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0);});
   render();

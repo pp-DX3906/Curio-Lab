@@ -17,3 +17,15 @@ check({'world:v1':[{rule:'时间重置',place:'钟楼',person:'云月'}]},[2,6])
 check({'world:v1':[{sketches:[[{id:'a'}]]}]},[6]);
 check({books:{books:[{title:'画集',pages:[{image:'data:image/png;base64,AAAA'}]}]}},[6,5]);
 console.log('10 badge scenarios passed');
+const help={id:'demo',mine:false,feedback:[{id:'peer',demo:true}],versions:[]};
+const state={'collab:v3':{helps:[help]}};
+check(state,[]);
+help.feedback.push({userWritten:true,observation:'工具在背后',impact:'不容易看清',question:'拿在手中呢'});
+check(state,[12]);
+help.mine=true;
+help.versions.push({description:'试过两种不同的声音'});
+check(state,[]);
+help.versions[0].practiceFeedbackId='peer';
+check(state,[13]);
+check({'world:v1':[{done:true,name:'月港',idea:'时间重置'}]},[6]);
+console.log('5 community and archive scenarios passed');

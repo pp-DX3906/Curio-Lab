@@ -13,7 +13,15 @@
     const visual = values(read('visual:v1')?.courses).flatMap(c => list(c.records))
       .filter(r => r.id && r.createdAt);
     const characters = values(read('characters:v1')).filter(c => c.archived && c.fields?.name);
-    const joined = values(read('collab:v3')?.projects).some(p =>
+    const collab = read('collab:v3');
+    const helps = list(collab?.helps);
+    const coached = helps.find(h => h.mine === false && list(h.feedback).some(f =>
+      f.userWritten && [f.observation,f.impact,f.question].every(v=>written(v) && v.trim().length>=4)));
+    const revised = helps.find(h => h.mine && list(h.versions).some(v =>
+      written(v.description) && v.description.trim().length>=8 && v.practiceFeedbackId &&
+      list(h.feedback).some(f=>f.id===v.practiceFeedbackId && !f.userWritten)));
+    const helpLink = h => 'collab-help.html?id='+encodeURIComponent(h.id);
+    const joined = values(collab?.projects).some(p =>
       [p.submission,...values(p.versions).flat()].some(s => s?.author === '我（本地创作者）' && s.time));
     const drawings = worlds.flatMap(w => list(w.sketches));
     const world = worlds.some(w => written(w.rule) && written(w.place) && (written(w.person) || list(w.cast).length));
@@ -28,10 +36,12 @@
       [8,'万物关联师','在影响关系图里写下一个影响，再从它出发推演下一层。',worlds.some(w => list(w.nodes).some(n => n.parent && written(n.text) && list(w.nodes).some(a => a.id === n.parent && !a.parent && written(a.text)))),'world.html','世界构建'],
       [4,'精益求精','在灵感画板里修改已有草图，保存新版时写下改动说明。',drawings.some(d => list(d).slice(1).some(v => v.id && written(v.note))),'world.html','世界构建'],
       [9,'跨界研究员','在一件作品中说明你如何用到两个领域的知识。'],
-      [6,'灵感萌芽','完成任意一项创作：保存视觉最终成果、归档角色、保存世界草图、完成世界基础设定、提交共创作品或保存含图片的作品书。',joined || hasBook || art || oc || world || drawings.some(d => list(d).some(v => v.id)),'create.html','开始创作'],
+      [6,'灵感萌芽','完成任意一项创作：保存视觉最终成果、归档角色、保存世界草图、归档有设定的世界或完成基础设定、提交共创作品或保存含图片的作品书。',joined || hasBook || art || oc || world || worlds.some(w=>w.done && written(w.name) && (written(w.rule)||written(w.idea))) || drawings.some(d => list(d).some(v => v.id)),'create.html','开始创作'],
       [10,'次元连接者','把自己创建的角色带进一个世界，示例角色不计入。',worlds.some(w => list(w.cast).some(c => typeof c.id === 'string' && c.id.startsWith('oc:') && c.id.length > 3)),'world.html','世界构建'],
       [5,'故事收藏家','上传一张自己的作品，加入作品书并保存。仅自己可见也可以。',hasBook,'#my-artbooks','我的作品书'],
-      [11,'小小策展人','首次布置自己的个人展厅。']
+      [11,'小小策展人','首次布置自己的个人展厅。'],
+      [12,'灵感助攻手','在别人的求助案例里练习反馈，写下具体观察、影响和一个可以尝试的小实验。',!!coached,coached?helpLink(coached):'collab-help.html?id=demo-role',coached?'反馈记录':'练习反馈'],
+      [13,'蜕变进行时','发起自己的求助，选择一条模拟建议做实验，写下理由，再保存你的新版说明。',!!revised,revised?helpLink(revised):'collab-help.html?new=1',revised?'修改记录':'发起求助']
     ];
   }
   if (typeof module !== 'undefined' && module.exports) { module.exports = achievements; return; }
@@ -52,7 +62,14 @@
   modal.setAttribute('aria-labelledby','cb-title');
   document.body.append(modal);
   if(!target) modal.style.cssText='--page-gutter:24px;--section-gap:16px;--text-gap:8px;--icon-gap:4px;--space-12:12px;--space-16:16px';
-  const icon = id => '<span aria-hidden="true" class="cb-icon" style="background-position:'+ (id%3*50)+'% '+(Math.floor(id/3)*100/3)+'%"></span>';
+  function communityIcon(id) {
+    const idea=id===12;
+    const motif=idea
+      ? '<path fill="#fff" d="M21 32Q21 26 30 26H70Q79 26 79 35V57Q79 66 69 66H49L34 77V66Q21 66 21 56Z"/><path fill="#ffbd39" d="M50 31Q52 44 65 46Q52 48 50 61Q48 48 35 46Q48 44 50 31Z"/>'
+      : '<path fill="#ffa3ca" d="M50 50C15 2 11 60 33 57C12 76 48 87 50 55C52 87 88 76 67 57C89 60 85 2 50 50Z"/><path fill="#fff4ab" d="M50 40L58 51L50 65L42 51Z"/><path d="M50 42Q47 32 42 32M50 42Q53 32 58 32"/>';
+    return '<span class="cb-icon" aria-hidden="true" style="background-image:none"><svg viewBox="0 0 100 100" width="100%" stroke="#222e48" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffdb78" d="M50 3L93 27V73L50 97L7 73V27Z"/><path fill="'+(idea?'#75ddd3':'#ad9df9')+'" d="M50 10L87 31V69L50 90L13 69V31Z"/>'+motif+'<path fill="white" stroke-width="2" d="M77 14L80 21L87 24L80 27L77 34L74 27L67 24L74 21Z"/></svg></span>';
+  }
+  const icon = id => id>=12 ? communityIcon(id) : '<span aria-hidden="true" class="cb-icon" style="background-position:'+ (id%3*50)+'% '+(Math.floor(id/3)*100/3)+'%"></span>';
   let data, worn, memory, warning = '';
   function refresh() {
     listIds(read('revealed:v1')).forEach(n=>seen.add(n));
@@ -70,7 +87,7 @@
       recent.onclick=()=>show();
     }
     const count = data.filter(d => d[3]).length;
-    bar.innerHTML = '<b>成就徽章　'+count+' / 12</b><span>'+worn.map(icon).join('')+'</span>查看 ›';
+    bar.innerHTML = '<b>成就徽章　'+count+' / '+data.length+'</b><span>'+worn.map(icon).join('')+'</span>查看 ›';
     bar.setAttribute('aria-label','查看成就徽章，已点亮'+count+'枚，佩戴中：'+(worn.map(id=>data.find(d=>d[0]===id)[1]).join('、')||'无'));
   }
   // Badge zero is a valid ID.
@@ -115,10 +132,10 @@
     }
     const close = '<button class="cb-close" aria-label="关闭">×</button>';
     if (!item) {
-      modal.innerHTML = close+'<h2 id="cb-title">我的成就</h2><p>已点亮 '+data.filter(d=>d[3]).length+' / 12 枚 · 最多佩戴 3 枚</p>'+
-        ['创作','探索','成长'].map((name,i) => {
+      modal.innerHTML = close+'<h2 id="cb-title">我的成就</h2><p>已点亮 '+data.filter(d=>d[3]).length+' / '+data.length+' 枚 · 最多佩戴 3 枚</p>'+
+        ['创作','探索','成长','互助'].map((name,i) => {
           const group = data.slice(i*4,i*4+4);
-          return '<h3>'+name+'成就　'+group.filter(d=>d[3]).length+'/4</h3><div class="cb-grid">'+group.map(([n,title,,earned,url]) =>
+          return '<h3>'+name+'成就　'+group.filter(d=>d[3]).length+'/'+group.length+'</h3><div class="cb-grid">'+group.map(([n,title,,earned,url]) =>
             '<button data-id="'+n+'" class="'+(earned?'':'cb-off')+'">'+icon(n)+title+'<small>'+(worn.includes(n)?'佩戴中':earned?(seen.has(n)?'已点亮':'新获得 ✦'):url?'未点亮':'即将开放')+'</small></button>').join('')+'</div>';
         }).join('')+'<p>根据本机现有创作记录点亮。删除记录可能影响徽章状态。</p>';
     } else {
@@ -180,7 +197,14 @@
       if (extra.length) modal.querySelector('.cb-detail p').textContent='同时点亮了「'+extra.join('」「')+'」';
       const action=modal.querySelector('.cb-action');
       action.outerHTML='<button class="cb-action cb-close-reward">继续创作</button>';
-      modal.querySelector('.cb-detail a')?.remove?.();
+      const link=modal.querySelector('.cb-detail a');
+      if (link && fresh.some(d=>d[0]===1)) {
+        link.href='world.html#origin';
+        link.textContent='带角色去创造世界 ›';
+      } else if (link && fresh.some(d=>d[0]===2)) {
+        link.href='collab-help.html?new=1&world=1';
+        link.textContent='为世界设定征求建议 ›';
+      } else link?.remove?.();
     };
     if (target || document.querySelector('link[href*="collection-badges.css"]')) return open();
     const css=document.createElement('link');

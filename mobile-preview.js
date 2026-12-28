@@ -18,6 +18,6 @@
 if (/\/(world|visual-[\w-]+|character|collab-[\w-]+)\.html$/.test(location.pathname)
     && !document.querySelector('script[src*="collection-badges.js"]')) {
   const badges = document.createElement('script');
-  badges.src = 'collection-badges.js?v=4';
+  badges.src = 'collection-badges.js?v=5';
   document.head.append(badges);
 }
