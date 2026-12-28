@@ -10,7 +10,8 @@
       return typeof image === 'string' && /^data:image\/(jpeg|png|webp);base64,.+/i.test(image);
     }));
     const worlds = list(read('world:v1'));
-    const visual = values(read('visual:v1')?.courses).flatMap(c => list(c.records))
+    const visualStore = read('visual:v1');
+    const visual = values(visualStore?.courses).flatMap(c => list(c.records))
       .filter(r => r.id && r.createdAt);
     const characters = values(read('characters:v1')).filter(c => c.archived && c.fields?.name);
     const collab = read('collab:v3');
@@ -25,6 +26,10 @@
       [p.submission,...values(p.versions).flat()].some(s => s?.author === '我（本地创作者）' && s.time));
     const drawings = worlds.flatMap(w => list(w.sketches));
     const world = worlds.some(w => written(w.rule) && written(w.place) && (written(w.person) || list(w.cast).length));
+    // 旧记录沿用学习地图的完整检查，不用固定步数猜测。
+    const finished = values(visualStore?.courses).some(c=>c.courseCompleted===true) ||
+      (visualStore?.courses && typeof VisualCore!=='undefined' && typeof VisualData!=='undefined' &&
+        VisualData.courses.some(c=>VisualCore.complete(c,VisualCore.progress(visualStore,c.id))));
     const art = visual.some(r => r.kind === 'final');
     const oc = characters.length > 0;
     const source=worlds.find(w=>written(w.rule)&&written(w.place)&&(written(w.person)||list(w.cast).length));
@@ -39,7 +44,7 @@
       [8,'万物关联师','在影响关系图里写下一个影响，再从它出发推演下一层。',worlds.some(w => list(w.nodes).some(n => n.parent && written(n.text) && list(w.nodes).some(a => a.id === n.parent && !a.parent && written(a.text)))),'world.html','世界构建'],
       [4,'精益求精','在灵感画板里修改已有草图，保存新版时写下改动说明。',drawings.some(d => list(d).slice(1).some(v => v.id && written(v.note))),'world.html','世界构建'],
       [9,'跨界研究员','在一件作品中说明你如何用到两个领域的知识。'],
-      [6,'灵感萌芽','完成任意一项创作：保存视觉最终成果、归档角色、保存世界草图、归档有设定的世界或完成基础设定、提交共创作品或保存含图片的作品书。',joined || hasBook || art || oc || world || worlds.some(w=>w.done && written(w.name) && (written(w.rule)||written(w.idea))) || drawings.some(d => list(d).some(v => v.id)),'create.html','开始创作'],
+      [6,'灵感萌芽','完成任意一项创作：完成一门视觉课程、保存视觉最终成果、归档角色、保存世界草图、归档有设定的世界或完成基础设定、提交共创作品或保存含图片的作品书。',finished || joined || hasBook || art || oc || world || worlds.some(w=>w.done && written(w.name) && (written(w.rule)||written(w.idea))) || drawings.some(d => list(d).some(v => v.id)),'create.html','开始创作'],
       [10,'次元连接者','把自己创建的角色带进一个世界，示例角色不计入。',worlds.some(w => list(w.cast).some(c => typeof c.id === 'string' && c.id.startsWith('oc:') && c.id.length > 3)),worldURL(linked),linked?'世界档案':'世界构建'],
       [5,'故事收藏家','上传一张自己的作品，加入作品书并保存。仅自己可见也可以。',hasBook,'#my-artbooks','我的作品书'],
       [11,'小小策展人','首次布置自己的个人展厅。'],

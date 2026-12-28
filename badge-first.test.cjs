@@ -29,3 +29,21 @@ help.versions[0].practiceFeedbackId='peer';
 check(state,[13]);
 check({'world:v1':[{done:true,name:'月港',idea:'时间重置'}]},[6]);
 console.log('5 community and archive scenarios passed');
+// 新旧课程记录都能识别，阶段记录与最终成果分别计入。
+const vm = require('node:vm');
+const fs = require('node:fs');
+const ctx=vm.createContext({});
+for(const file of ['visual-data.js','visual-core.js']) vm.runInContext(fs.readFileSync(__dirname+'/'+file,'utf8'),ctx);
+const courses=vm.runInContext('VisualData.courses',ctx);
+ctx.module={exports:{}};
+vm.runInContext(fs.readFileSync(__dirname+'/collection-badges.js','utf8'),ctx);
+for(const course of courses){
+  const progress={basicDone:true,principles:true,materials:Object.fromEntries(course.materials.map(([id])=>[id,true])),steps:{},records:[{kind:'stage',id:'s',createdAt:'today'}]};
+  const earned=()=>Array.from(ctx.module.exports(k=>k==='visual:v1'?{version:1,courses:{[course.id]:progress}}:null)).filter(r=>r[3]).map(r=>r[0]);
+  course.steps.forEach((_,i)=>{assert.deepEqual(earned(),[]);progress.steps[i]=true});
+  assert.deepEqual(earned(),[6]);
+  progress.records.push({kind:'final',id:'f',createdAt:'today'});
+  assert.deepEqual(earned(),[0,6]);
+}
+check({'visual:v1':{courses:{a:{courseCompleted:true}}}},[6]);
+console.log('Course checks passed:', courses.length);
