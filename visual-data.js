@@ -1,51 +1,136 @@
 /* Module-owned catalog and editable teaching content. */
 const VisualData = {
+  "bangumiCovers": {
+    "259": "https://lain.bgm.tv/r/800/pic/cover/l/cf/a0/259_BlBeX.jpg",
+    "290": "https://lain.bgm.tv/r/800/pic/cover/l/f9/0f/290_6Qi5Q.jpg",
+    "315": "https://lain.bgm.tv/r/800/pic/cover/l/ad/13/315_Z84F1.jpg",
+    "880": "https://lain.bgm.tv/r/800/pic/cover/l/1f/50/880_Ny3w9.jpg",
+    "899": "https://lain.bgm.tv/r/800/pic/cover/l/01/88/899_Q3F3X.jpg",
+    "975": "https://lain.bgm.tv/r/800/pic/cover/l/92/97/975_YKuWd.jpg",
+    "1424": "https://lain.bgm.tv/r/800/pic/cover/l/48/9d/1424_q8FMQ.jpg",
+    "1510": "https://lain.bgm.tv/r/800/pic/cover/l/41/a6/1510_lo5O3.jpg",
+    "1600": "https://lain.bgm.tv/r/800/pic/cover/l/9e/98/1600_dLcNL.jpg",
+    "1608": "https://lain.bgm.tv/r/800/pic/cover/l/fa/af/1608_3I59P.jpg",
+    "1940": "https://lain.bgm.tv/r/800/pic/cover/l/95/e6/1940_o9Lto.jpg",
+    "3019": "https://lain.bgm.tv/r/800/pic/cover/l/a7/4c/3019_FfZq3.jpg",
+    "3128": "https://lain.bgm.tv/r/800/pic/cover/l/df/f8/3128_4QNAH.jpg",
+    "3425": "https://lain.bgm.tv/r/800/pic/cover/l/07/21/3425_9PQ1L.jpg",
+    "4562": "https://lain.bgm.tv/r/800/pic/cover/l/44/54/4562_cGbgP.jpg",
+    "9565": "https://lain.bgm.tv/r/800/pic/cover/l/84/45/9565_s98m3.jpg",
+    "9717": "https://lain.bgm.tv/r/800/pic/cover/l/cb/57/9717_sAVag.jpg",
+    "10380": "https://lain.bgm.tv/r/800/pic/cover/l/a9/79/10380_YwP4R.jpg",
+    "23684": "https://lain.bgm.tv/r/800/pic/cover/l/09/07/23684_6OrHi.jpg",
+    "23686": "https://lain.bgm.tv/r/800/pic/cover/l/2e/c8/23686_e36x9.jpg",
+    "27364": "https://lain.bgm.tv/r/800/pic/cover/l/cd/38/27364_f432B.jpg",
+    "55770": "https://lain.bgm.tv/r/800/pic/cover/l/78/c9/55770_HsJfh.jpg",
+    "84171": "https://lain.bgm.tv/r/800/pic/cover/l/91/d8/84171_5KpYZ.jpg",
+    "100444": "https://lain.bgm.tv/r/800/pic/cover/l/ec/c7/100444_yGsJZ.jpg",
+    "144357": "https://lain.bgm.tv/r/800/pic/cover/l/01/4b/144357_Lg83V.jpg",
+    "160209": "https://lain.bgm.tv/r/800/pic/cover/l/20/15/160209_2UzU8.jpg",
+    "183878": "https://lain.bgm.tv/r/800/pic/cover/l/1e/e2/183878_Fef1o.jpg",
+    "248175": "https://lain.bgm.tv/r/800/pic/cover/l/2a/f7/248175_2w4zT.jpg",
+    "328609": "https://lain.bgm.tv/r/800/pic/cover/l/e2/e7/328609_2EHLJ.jpg",
+    "329906": "https://lain.bgm.tv/r/800/pic/cover/l/de/4a/329906_hmtVD.jpg",
+    "341163": "https://lain.bgm.tv/r/800/pic/cover/l/b4/db/341163_l525N.jpg"
+  },
+  "animeCategories": [
+    { "id": "action", "label": "热血 / 战斗" },
+    { "id": "sports-school", "label": "运动 / 校园" },
+    { "id": "fantasy-sci-fi", "label": "奇幻 / 科幻" },
+    { "id": "romance-drama", "label": "恋爱 / 剧情" },
+    { "id": "classics", "label": "大众经典 / 综合" }
+  ],
   "animes": [
     {
       "id": "jujutsu",
       "name": "咒术回战",
+      "category": "action",
+      "bangumiId": 294993,
       "image": "anime-selection/anime-0.jpg"
     },
     {
       "id": "chainsaw",
       "name": "电锯人",
+      "category": "action",
+      "bangumiId": 321885,
       "image": "anime-selection/anime-1.jpg"
     },
     {
       "id": "eva",
       "name": "新世纪福音战士",
+      "category": "fantasy-sci-fi",
+      "bangumiId": 265,
       "image": "anime-selection/anime-2.jpg"
     },
     {
       "id": "demon",
       "name": "鬼灭之刃",
+      "category": "action",
+      "bangumiId": 245665,
       "image": "anime-selection/anime-3.jpg"
     },
     {
       "id": "ouran",
       "name": "樱兰高校",
+      "category": "romance-drama",
+      "bangumiId": 1487,
       "image": "anime-selection/anime-4.jpg"
     },
     {
       "id": "jojo",
       "name": "JOJO的奇妙冒险",
+      "category": "action",
+      "bangumiId": 43558,
       "image": "anime-selection/anime-5.jpg"
     },
     {
       "id": "hunter",
       "name": "全职猎人",
+      "category": "action",
+      "bangumiId": 21032,
       "image": "anime-selection/anime-6.jpg"
     },
     {
       "id": "frieren",
       "name": "葬送的芙莉莲",
+      "category": "fantasy-sci-fi",
+      "bangumiId": 400602,
       "image": "anime-selection/anime-7.jpg"
     },
     {
       "id": "gintama",
       "name": "银魂",
+      "category": "classics",
+      "bangumiId": 247,
       "image": "anime-selection/anime-8.jpg"
-    }
+    },
+    { "id": "naruto", "name": "火影忍者", "category": "action", "bangumiId": 3425 },
+    { "id": "one-piece", "name": "航海王（海贼王）", "category": "action", "bangumiId": 975 },
+    { "id": "bleach", "name": "死神（BLEACH）", "category": "action", "bangumiId": 1600 },
+    { "id": "dragon-ball", "name": "龙珠", "category": "action", "bangumiId": 9565 },
+    { "id": "fullmetal-alchemist", "name": "钢之炼金术师", "category": "action", "bangumiId": 315 },
+    { "id": "reborn", "name": "家庭教师", "category": "action", "bangumiId": 4562 },
+    { "id": "bungo-stray-dogs", "name": "文豪野犬", "category": "action", "bangumiId": 144357 },
+    { "id": "haikyu", "name": "排球少年!!", "category": "sports-school", "bangumiId": 84171 },
+    { "id": "slam-dunk", "name": "灌篮高手", "category": "sports-school", "bangumiId": 1608 },
+    { "id": "kuroko-basketball", "name": "黑子的篮球", "category": "sports-school", "bangumiId": 23684 },
+    { "id": "blue-lock", "name": "蓝色监狱", "category": "sports-school", "bangumiId": 341163 },
+    { "id": "k-on", "name": "轻音少女", "category": "sports-school", "bangumiId": 1424 },
+    { "id": "bocchi-the-rock", "name": "孤独摇滚！", "category": "sports-school", "bangumiId": 328609 },
+    { "id": "fate-stay-night", "name": "Fate/stay night", "category": "fantasy-sci-fi", "bangumiId": 290 },
+    { "id": "sword-art-online", "name": "刀剑神域", "category": "fantasy-sci-fi", "bangumiId": 23686 },
+    { "id": "madoka-magica", "name": "魔法少女小圆", "category": "fantasy-sci-fi", "bangumiId": 9717 },
+    { "id": "cardcaptor-sakura", "name": "魔卡少女樱", "category": "fantasy-sci-fi", "bangumiId": 1940 },
+    { "id": "sailor-moon", "name": "美少女战士", "category": "fantasy-sci-fi", "bangumiId": 1510 },
+    { "id": "natsume", "name": "夏目友人帐", "category": "fantasy-sci-fi", "bangumiId": 259 },
+    { "id": "fruits-basket", "name": "水果篮子", "category": "romance-drama", "bangumiId": 880 },
+    { "id": "kaguya-sama", "name": "辉夜大小姐想让我告白", "category": "romance-drama", "bangumiId": 248175 },
+    { "id": "your-lie-in-april", "name": "四月是你的谎言", "category": "romance-drama", "bangumiId": 100444 },
+    { "id": "violet-evergarden", "name": "紫罗兰永恒花园", "category": "romance-drama", "bangumiId": 183878 },
+    { "id": "detective-conan", "name": "名侦探柯南", "category": "classics", "bangumiId": 899 },
+    { "id": "pokemon", "name": "宝可梦", "category": "classics", "bangumiId": 3019 },
+    { "id": "digimon", "name": "数码宝贝", "category": "classics", "bangumiId": 3128 },
+    { "id": "spy-family", "name": "间谍过家家", "category": "classics", "bangumiId": 329906 }
   ],
   "roles": [
     {

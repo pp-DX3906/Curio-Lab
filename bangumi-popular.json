@@ -1,0 +1,14 @@
+{
+  "source": {"official": "https://github.com/bangumi/Archive", "snapshot": "https://github.com/awujiana/Bangumi-Archive-Excel", "date": "2026-12-22", "license": "https://creativecommons.org/licenses/by-sa/4.0/"},
+  "items": [
+    [10380, "命运石之门", "STEINS;GATE"],
+    [328609, "孤独摇滚！", "ぼっち・ざ・ろっく！"],
+    [400602, "葬送的芙莉莲", "葬送のフリーレン"],
+    [9717, "魔法少女小圆", "魔法少女まどか☆マギカ"],
+    [27364, "冰菓", "氷菓"],
+    [265, "新世纪福音战士", "新世紀エヴァンゲリオン"],
+    [55770, "进击的巨人", "進撃の巨人"],
+    [1424, "轻音少女", "けいおん！"],
+    [160209, "你的名字。", "君の名は。"]
+  ]
+}

@@ -41,9 +41,119 @@ function shell(name,body,back=url('home')){
  root.innerHTML=`<div class="v-shell web-phone">${statusMarkup}<header class="v-top">${page==='home'?'<a class="v-icon-button" href="index.html" aria-label="返回网站首页">'+icon('home')+'</a>':`<a class="v-back" href="${esc(back)}" aria-label="返回上一层">‹</a>`}<h1>${esc(name)}</h1><a class="v-icon-button" href="${url('home')}#visual-search" aria-label="搜索角色与教程">${icon('search')}</a></header><main id="visual-content" class="v-body">${!storageOK?'<div class="v-error" role="status">浏览器存储暂不可用，本次进度可能无法保留。</div>':''}${body}</main>${course&&['lesson','basics','materials','principles'].includes(page)?`<a class="v-float-ai" href="${url('feedback',{course:course.id,step:params.get('step')||0,return:page})}"><img src="${asset('ip-think.png')}" alt="">卡住了？问一问</a>`:''}${navigationMarkup}</div>`;
 }
 function home(){const q=params.get('q')||'';shell('视觉创作',`<section class="v-hero"><h2>把喜欢的角色<br>带到现实里。</h2><span class="v-spark" aria-hidden="true">✦</span><img src="${asset('ip-base.png')}" alt="蓝发红眼镜创作引导员"></section><form class="v-search" id="visual-search" role="search">${icon('search')}<input name="q" type="search" value="${esc(q)}" placeholder="搜索动漫或角色" aria-label="搜索动漫、人物或制作教程"><button aria-label="提交搜索">搜索</button></form><a class="v-role-entry" href="${url('anime')}"><span class="v-entry-icon" aria-hidden="true">✦</span><strong>选择动漫角色</strong><span aria-hidden="true">→</span></a>${q?`<section id="search-results" aria-live="polite">${searchResults(q)}</section>`:''}<div class="v-pills"><a href="${url('map')}">继续学习 →</a><a href="${url('records')}">创作记录 →</a></div>`);}
-function searchResults(q){const cs=C.search(D,q),ids=new Set([...D.roles.filter(r=>r.name.includes(q)).map(r=>r.id),...cs.map(c=>c.role)]),rs=D.roles.filter(r=>ids.has(r.id)),as=D.animes.filter(a=>a.name.toLowerCase().includes(q.toLowerCase()));return `${title('搜索结果')}${as.length?`<div class="v-draft">${as.map(a=>`<a class="v-card" href="${url('characters',{anime:a.id})}">${esc(a.name)} →</a>`).join('')}</div>`:''}${rs.length?`<div class="v-grid" style="margin-top:var(--space-12)">${rs.map(r=>`<a class="v-role-card" href="${url('character',{role:r.id})}">${portrait(r)}<div class="v-role-info"><b>${esc(r.name)}</b></div></a>`).join('')}</div>`:''}${!as.length&&!rs.length?'<div class="v-empty">未找到，试试其他关键词。</div>':''}`;}
-function animePage(){shell('选择动漫',`<form class="v-search" id="anime-search">${icon('search')}<input type="search" placeholder="搜索动漫" aria-label="搜索动漫名称"></form><div class="v-poster-grid" id="anime-list">${D.animes.map(a=>`<a class="v-poster" data-name="${esc(a.name)}" href="${url('characters',{anime:a.id})}"><img src="${asset(a.image)}" alt="${esc(a.name)}海报" loading="lazy"><b>${esc(a.name)}</b></a>`).join('')}</div><p id="anime-empty" class="v-muted v-hidden" role="status">未找到动漫</p>`,url('home'));}
-function charactersPage(){if(!anime)return invalid();const list=D.roles.filter(r=>r.anime===anime.id);shell(anime.name,`<div class="v-grid">${list.map(r=>`<a class="v-role-card" href="${url('character',{role:r.id})}">${portrait(r)}<div class="v-role-info"><b>${esc(r.name)}</b></div></a>`).join('')}</div>`,url('anime'));}
+function searchResults(q){const cs=C.search(D,q),ids=new Set([...D.roles.filter(r=>r.name.includes(q)).map(r=>r.id),...cs.map(c=>c.role)]),rs=D.roles.filter(r=>ids.has(r.id)),as=findAnime(q);return `${title('搜索结果')}${as.length?`<div class="v-draft">${as.map(a=>`<a class="v-card" href="${url('characters',{anime:a.id})}">${esc(a.name)} →</a>`).join('')}</div>`:''}${rs.length?`<div class="v-grid" style="margin-top:var(--space-12)">${rs.map(r=>`<a class="v-role-card" href="${url('character',{role:r.id})}">${portrait(r)}<div class="v-role-info"><b>${esc(r.name)}</b></div></a>`).join('')}</div>`:''}${!as.length&&!rs.length?'<div class="v-empty">未找到，试试其他关键词。</div>':''}`;}
+const animeNameKey = name => name.normalize('NFKC').toLowerCase().replace(/[\p{P}\s]/gu, '');
+const bangumiPath = (path, params={}) => 'api/bangumi/' + path + '?' + new URLSearchParams(params);
+const staticBangumi = document.documentElement.dataset.bangumiAccess === 'static';
+const animeCatalogData = () => import('./bangumi-browser.mjs?v=20261228-4');
+
+function bangumiCover(id, title) {
+  const official = id ? 'https://api.bgm.tv/v0/subjects/' + id + '/image?type=medium' : '';
+  const knownCover = D.bangumiCovers[id];
+  if (knownCover) return blankAnimeCover(knownCover,official);
+  if (staticBangumi) return blankAnimeCover(official);
+  return blankAnimeCover(bangumiPath('cover',id ? {id} : {title}),official);
+}
+
+function findAnime(query) {
+  const needle = animeNameKey(query);
+  return D.animes.filter(anime => animeNameKey(anime.name).includes(needle));
+}
+
+function animePoster(entry) {
+  const source = entry.image ? asset(entry.image) : '';
+  const cover = source
+    ? `<img src="${esc(source)}" alt="" loading="lazy">`
+    : bangumiCover(entry.bangumiId,entry.name);
+  return `<a class="v-poster" data-anime-id="${esc(entry.id)}" href="${url('characters',{anime:entry.id})}">${cover}<b>${esc(entry.name)}</b></a>`;
+}
+
+function blankAnimeCover(src, fallback='') {
+  return `<span class="v-poster-placeholder" aria-hidden="true">${src? `<img data-bangumi-cover data-cover-fallback="${esc(fallback)}" src="${esc(src)}" alt="" loading="lazy">` : ''}</span>`;
+}
+
+function localAnimeFor(entry) {
+  return D.animes.find(anime => anime.bangumiId === entry.id || animeNameKey(anime.name) === animeNameKey(entry.name));
+}
+
+function bangumiPosters(entries, excludeIds=new Set()) {
+  return entries.map(entry => {
+    if (!Number.isSafeInteger(entry.id) || entry.id <= 0 || typeof entry.name !== 'string') return '';
+    const local = localAnimeFor(entry);
+    if (local) return excludeIds.has(local.id) ? '' : animePoster(local);
+    const cover = entry.hasCover ? bangumiCover(entry.id) : blankAnimeCover('');
+    return `<a class="v-poster" href="https://bgm.tv/subject/${entry.id}" target="_blank" rel="noopener noreferrer">${cover}<b>${esc(entry.name)}</b></a>`;
+  }).join('');
+}
+
+async function getBangumi(path, params, signal) {
+  if (staticBangumi) return (await animeCatalogData()).browseBangumi(path,params,signal);
+  try {
+    const timeout = AbortSignal.timeout(4500);
+    const response = await fetch(bangumiPath(path,params),{signal:signal ? AbortSignal.any([signal,timeout]) : timeout});
+    if (!response.ok) throw Error('Bangumi unavailable');
+    const result = await response.json();
+    return Array.isArray(result.items) ? result.items : [];
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return (await animeCatalogData()).readBangumiArchive(path,params);
+  }
+}
+
+async function loadPopularAnime() {
+  const grid = root.querySelector('#anime-popular .v-poster-grid');
+  const status = root.querySelector('#anime-popular .v-muted');
+  if (!grid || !status) return;
+  try {
+    grid.innerHTML = bangumiPosters(await getBangumi('popular'));
+    status.textContent = grid.childElementCount ? '' : '暂时没有热门作品';
+  } catch {
+    status.textContent = '热门列表暂时无法加载';
+  }
+}
+
+function animePage() {
+  const categoryLinks = D.animeCategories.map(({id,label}) =>
+    `<a href="#anime-category-${id}">${esc(label.split(' / ')[0])}</a>`).join('');
+  const catalog = D.animeCategories.map(({id,label}) => {
+    const heading = 'anime-category-' + id;
+    const entries = D.animes.filter(anime => anime.category === id);
+    return `<section class="v-anime-group" aria-labelledby="${heading}">
+      <div class="v-section-head"><h2 id="${heading}">${esc(label)}</h2></div>
+      <div class="v-poster-grid">${entries.map(animePoster).join('')}</div>
+    </section>`;
+  }).join('');
+  shell('选择动漫',`
+    <div class="v-anime-controls">
+      <form class="v-search" id="anime-search" role="search">
+        ${icon('search')}<input id="anime-query" type="search" placeholder="搜索动漫" aria-label="搜索动漫名称">
+      </form>
+      <nav class="v-anime-nav" aria-label="动漫分类">
+        <a class="v-anime-popular-link" href="#anime-popular">热门</a>${categoryLinks}
+      </nav>
+    </div>
+    <div class="v-anime-catalog" id="anime-list">${catalog}</div>
+    <section class="v-anime-group v-hidden" id="anime-remote" aria-labelledby="anime-remote-title">
+      <h2 id="anime-remote-title">Bangumi 搜索结果</h2><div class="v-poster-grid"></div>
+    </section>
+    <p id="anime-empty" class="v-muted v-hidden" role="status"></p>
+    <section class="v-anime-group v-scroll-anchor" id="anime-popular" aria-labelledby="anime-popular-title">
+      <div class="v-section-head"><h2 id="anime-popular-title">热门动漫</h2><a href="https://bgm.tv/" target="_blank" rel="noopener noreferrer">Bangumi</a></div>
+      <div class="v-poster-grid"></div><p class="v-muted" role="status">正在加载热门动漫…</p>
+    </section>
+  `,url('home'));
+  loadPopularAnime();
+}
+
+function charactersPage() {
+  if (!anime) return invalid();
+  const list = D.roles.filter(role => role.anime === anime.id);
+  const body = list.length
+    ? `<div class="v-grid">${list.map(role => `<a class="v-role-card" href="${url('character',{role:role.id})}">${portrait(role)}<div class="v-role-info"><b>${esc(role.name)}</b></div></a>`).join('')}</div>`
+    : '<div class="v-empty">角色资料整理中</div>';
+  shell(anime.name,body,url('anime'));
+}
+
 function characterPage(){if(!role)return invalid();const a=D.animes.find(a=>a.id===role.anime),t=type,cs=D.courses.filter(c=>c.role===role.id&&c.type===t),draft=store.drafts[role.id+'-'+t]||{};shell(role.name,`<div class="v-breadcrumb"><a href="${url('characters',{anime:a.id})}">${esc(a.name)}</a><span>›</span><span>${esc(role.name)}</span></div><section class="v-card v-character-head">${portrait(role)}<div>${tag(a.name,'blue')}<h2>${esc(role.name)}</h2></div></section><section><h2>想学习哪个部分？</h2><div class="v-pills v-part-options" aria-label="选择学习部分">${['makeup','accessory','styling'].map(x=>`<a class="${t===x?'selected':''}" href="${url('character',{role:role.id,type:x})}" ${t===x?'aria-current="page"':''}>${typeName[x]}</a>`).join('')}</div></section>${t==='all'?'':`<section>${title(t==='accessory'?'选择配饰':t==='makeup'?'角色妆容':'角色造型')}${cs.length?cs.map(courseCard).join('')+(t==='styling'?button('造型练习',url('practice',{role:role.id,type:'styling'}),'secondary'):''):t==='styling'?button('开始造型练习',url('practice',{role:role.id,type:'styling'}),'blue'):`<div class="v-empty"><b>教程整理中</b>${t==='makeup'?button('学习基础妆教',url('basics',{role:role.id}),'secondary'):''}</div>`}</section><details class="v-card"><summary><b>我的${esc(typeName[t])}目标</b></summary><form class="v-form" id="role-goal" data-role="${role.id}" data-type="${t}" style="margin-top:var(--space-12)">${field('我想完成什么',draft.goal||'','name="goal" maxlength="180" required',true)}${field('参考与笔记',draft.reference||'','name="reference" maxlength="500"',true)}<button class="v-button secondary">保存目标</button></form></details>`}`,url('characters',{anime:a.id}));}
 function coursePage(){if(!course)return invalid();const r=D.roles.find(r=>r.id===course.role),a=D.animes.find(a=>a.id===r.anime),p=state(),level=p.level==='2'?'1':p.level||'0',accessory=course.type==='accessory',needsBasics=course.type==='makeup'&&course.needsBasics!==false;shell(accessory?'配饰制作':course.type==='styling'?'假发造型':'角色妆容',`<section class="v-card v-character-head">${portrait(r)}<div><h2>${esc(r.name)}</h2><p class="v-sub">${accessory?'花札耳饰':esc(course.makeupLabel)}</p></div></section>${accessory?`<img class="v-lesson-image" src="${asset(course.image)}" alt="花札耳饰示意"><section class="v-card"><h2>制作步骤</h2><div class="v-steps">${['整理材料','原理与注意事项','分步制作','保存作品'].map((text,i)=>`<div class="v-step-row"><b class="v-num">${i+1}</b><span>${text}</span></div>`).join('')}</div></section>`:needsBasics?`<section><h2>有妆造基础吗？</h2><div class="v-levels" aria-label="选择学习起点">${[['0','0 基础','先学基础教程'],['1','有基础','学习角色妆造']].map(([id,label,description])=>`<button type="button" class="v-level ${level===id?'selected':''}" data-level="${id}" aria-pressed="${level===id}"><span><b>${label}</b></span><span aria-hidden="true">${level===id?'✓':'›'}</span></button>`).join('')}</div></section>`:''}<div class="v-actions">${button(accessory||!needsBasics?'准备材料':level==='0'?'观看基础教程':'开始学习',url(needsBasics&&level==='0'?'basics':'materials',{course:course.id}),accessory?'yellow':'')}<button class="v-button secondary" data-favorite="${course.id}" aria-pressed="${store.favorites.includes(course.id)}">${store.favorites.includes(course.id)?'已收藏':'收藏课程'}</button></div><details class="v-card"><summary><b>学习目标</b></summary><form class="v-form" id="course-goal" style="margin-top:var(--space-12)">${field('我想完成什么',p.goal||'','name="goal" maxlength="200" required',true)}<label class="v-field">练习安排<select name="time">${['分次练习','先练一个步骤','完整做一遍'].map(x=>`<option ${x===p.time?'selected':''}>${x}</option>`).join('')}</select></label><button class="v-button secondary small">保存目标</button></form></details>${course.id==='tanjiro-makeup'?button('查看花札耳饰制作',url('character',{role:'tanjiro',type:'accessory'}),'secondary'):''}${course.referenceImages?`<section class="v-card"><h2>${course.type==='styling'?'发型参考':'角色妆容参考'}</h2>${tutorialLink(course)}${course.referenceImages.map((image)=>teachingImage({image},course.type==='styling'?'炭治郎假发造型参考':'炭治郎妆容对照')).join('')}</section>`:''}${course.scarReference?`<section class="v-card"><h2>额头伤疤</h2>${teachingImage(course.scarReference,'炭治郎额头伤疤细节')}${button('查看伤疤教程',url('lesson',{course:course.id,step:0}),'secondary')}</section>`:''}${sourceList(course)}`,url('character',{role:r.id,type:course.type}));}
 function basicResources(){
@@ -100,7 +210,65 @@ root.addEventListener('change',async event=>{
  if(n.matches('[data-step-note]'))patch(p=>{p.notes[n.dataset.stepNote]=n.value;});
  if(n.matches('input[type=file]')){const file=n.files[0],slot=n.name,preview=document.getElementById('preview-'+slot);delete blobs[slot];preview.classList.add('v-hidden');preview.removeAttribute('src');if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024){n.value='';return toast('请选择不超过 8 MB 的 JPG、PNG 或 WebP 图片。');}pendingPhotos.add(slot);const u=URL.createObjectURL(file);try{const img=new Image();img.src=u;await img.decode();if(n.files[0]!==file){URL.revokeObjectURL(u);return;}blobs[slot]=file;preview.src=u;preview.classList.remove('v-hidden');objectURLs.push(u);}catch{URL.revokeObjectURL(u);n.value='';toast('图片无法读取，请选择有效的图片文件。');}finally{pendingPhotos.delete(slot);}}
 });
-root.addEventListener('input',event=>{if(event.target.closest('#anime-search')){const q=event.target.value.trim().toLowerCase();let count=0;document.querySelectorAll('#anime-list [data-name]').forEach(n=>{const match=n.dataset.name.toLowerCase().includes(q);n.classList.toggle('v-hidden',!match);if(match)count++;});document.getElementById('anime-empty').classList.toggle('v-hidden',count>0);}});
+let animeSearchTimer;
+let animeSearchRequest;
+root.addEventListener('load', event => {
+  if (event.target.matches?.('[data-bangumi-cover]')) event.target.classList.add('is-ready');
+},true);
+root.addEventListener('error', event => {
+  const image = event.target;
+  if (!image.matches?.('[data-bangumi-cover]')) return;
+  const fallback = image.dataset.coverFallback;
+  if (fallback) {
+    delete image.dataset.coverFallback;
+    image.src = fallback;
+  } else {
+    image.remove();
+  }
+},true);
+root.addEventListener('input', event => {
+  if (!event.target.closest('#anime-search')) return;
+  const query = event.target.value.trim().slice(0,80);
+  clearTimeout(animeSearchTimer);
+  animeSearchRequest?.abort();
+  const matches = new Set(findAnime(query).map(anime => anime.id));
+  for (const group of root.querySelectorAll('#anime-list .v-anime-group')) {
+    for (const poster of group.querySelectorAll('[data-anime-id]')) {
+      poster.classList.toggle('v-hidden', !matches.has(poster.dataset.animeId));
+    }
+    group.classList.toggle('v-hidden', !group.querySelector('.v-poster:not(.v-hidden)'));
+  }
+  const popular = root.querySelector('#anime-popular');
+  const navigation = root.querySelector('.v-anime-nav');
+  const remote = root.querySelector('#anime-remote');
+  const grid = remote.querySelector('.v-poster-grid');
+  const status = root.querySelector('#anime-empty');
+  popular.classList.toggle('v-hidden',!!query);
+  navigation.classList.toggle('v-hidden',!!query);
+  remote.classList.add('v-hidden');
+  grid.replaceChildren();
+  status.classList.add('v-hidden');
+  if (!query) return;
+
+  const request = new AbortController();
+  animeSearchRequest = request;
+  animeSearchTimer = setTimeout(async () => {
+    status.textContent = '正在搜索 Bangumi…';
+    status.classList.remove('v-hidden');
+    try {
+      const entries = await getBangumi('search',{q:query},request.signal);
+      if (request.signal.aborted) return;
+      grid.innerHTML = bangumiPosters(entries,matches);
+      const hasRemote = grid.childElementCount > 0;
+      remote.classList.toggle('v-hidden',!hasRemote);
+      status.textContent = '未找到动漫';
+      status.classList.toggle('v-hidden',hasRemote || matches.size > 0);
+    } catch {
+      if (request.signal.aborted) return;
+      status.textContent = matches.size ? 'Bangumi 暂时无法访问，已显示目录结果。' : 'Bangumi 暂时无法访问，请稍后再试。';
+    }
+  },350);
+});
 root.addEventListener('submit',async event=>{
  const form=event.target;event.preventDefault();if(!form.checkValidity()){form.reportValidity();return;}
  const f=new FormData(form);
