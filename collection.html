@@ -15,7 +15,7 @@
 .reader-intro{text-align:center;margin:32px 0 0;color:#b9c0ca;font-family:BookSerif,serif;font-size:17px;letter-spacing:3px}
 .reader-intro small{display:block;font-family:-apple-system,sans-serif;font-size:8px;letter-spacing:3px;color:#818da2;margin-top:12px}
 .read-stage{width:100%;flex:1;min-height:340px;padding:52px 36px 36px;perspective:2200px;touch-action:pan-y;position:relative;isolation:isolate}
-.read-book{width:100%;max-width:704px;height:auto;max-height:none;aspect-ratio:1.46;position:relative;perspective:2000px;filter:none;container-type:inline-size;transform-style:preserve-3d;--book-tint:#c9dbe0}
+.read-book{width:100%;max-width:704px;height:auto;max-height:none;aspect-ratio:1.46;position:relative;perspective:2000px;filter:none;container-type:inline-size;transform-style:preserve-3d;--book-tint:#c9dbe0;--turn-duration:720ms}
 .read-book:before{content:'';position:absolute;left:-5%;right:-5%;bottom:-11%;height:20%;background:#10172969;filter:blur(20px);border-radius:50%;transform:translateZ(-20px);pointer-events:none}
 .spread-binding{position:absolute;inset:-3px -5px -5px;background:var(--book-tint);border-radius:10px;z-index:-1;box-shadow:0 5px 0 #1b253f38,0 10px 22px #111c342a;transform:translateZ(-20px)}
 .spread-binding:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:#26334c44;box-shadow:0 0 6px 2px #1a223c33}
@@ -42,17 +42,22 @@
 .read-book .page-caption.long-caption{font-size:clamp(7px,1.75cqi,13px);max-height:39%;line-height:1.65}
 .read-book .page-number{font-size:clamp(6px,1.3cqi,9px);bottom:clamp(5px,1.5cqi,11px);color:#a7ad9c}
 .spread-gutter{position:absolute;left:calc(50% - 10px);width:20px;top:0;bottom:0;background:linear-gradient(90deg,transparent,#29291f13 39%,#272b263b 49%,#fffdf461 51%,#282b2110 65%,transparent);z-index:3;pointer-events:none}
-.flip-leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;z-index:7;will-change:transform;pointer-events:none}
-.read-book .flip-leaf .paper-front{transform:rotateY(0deg) translateZ(.5px);border-radius:1px 7px 7px 1px}
-.read-book .flip-leaf .paper-back{transform:rotateY(180deg) translateZ(.5px);border-radius:7px 1px 1px 7px}
+.flip-leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;z-index:7;will-change:transform;pointer-events:none;animation:sheet-turn var(--turn-duration) both}
+.read-book .flip-leaf .paper-front{transform:rotateY(0deg);border-radius:1px 7px 7px 1px;animation:show-front var(--turn-duration) step-end both}
+.read-book .flip-leaf .paper-back{transform:rotateY(180deg);border-radius:7px 1px 1px 7px;animation:show-back var(--turn-duration) step-end both}
+.read-book :is(.flip-leaf.backward,.flip-leaf.backward .paper-front,.flip-leaf.backward .paper-back){animation-direction:reverse}
 .read-book .flip-leaf .paper-back:before{background:linear-gradient(90deg,#8b8b741c,transparent 10%,transparent 80%,#7f78652b 96%,#39362d40)}
-.read-book .flip-leaf .page:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(90deg,#33382505,#33382540 55%,#33382505);opacity:0;animation:paper-light 1.15s ease-in-out both}
-.flip-leaf.forward{animation:spread-forward 1.15s cubic-bezier(.36,.02,.22,1) both}
-.flip-leaf.backward{animation:spread-backward 1.15s cubic-bezier(.36,.02,.22,1) both}
-.spread-turn-shadow{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent 40%,#272a1b40 49%,transparent 75%);animation:cast-shadow 1.15s ease-in-out both}
+.read-book .flip-leaf .page:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:5;background:linear-gradient(90deg,#33382505,#33382540 55%,#33382505);opacity:0;animation:paper-light var(--turn-duration) ease-in-out both}
+.spread-turn-shadow{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transform:translateZ(1.5px);background:linear-gradient(90deg,transparent 40%,#272a1b40 49%,transparent 75%);animation:cast-shadow var(--turn-duration) ease-in-out both}
 .read-book.is-turning{cursor:progress}.read-book:not(.is-turning){cursor:grab}
-@keyframes spread-forward{0%{transform:rotateY(0deg) rotateZ(0deg)}35%{transform:rotateY(-55deg) rotateZ(-1deg)}65%{transform:rotateY(-126deg) rotateZ(-.7deg)}100%{transform:rotateY(-180deg) rotateZ(0deg)}}
-@keyframes spread-backward{0%{transform:rotateY(-180deg) rotateZ(0deg)}35%{transform:rotateY(-125deg) rotateZ(-.7deg)}65%{transform:rotateY(-54deg) rotateZ(-1deg)}100%{transform:rotateY(0deg) rotateZ(0deg)}}
+/* Switch the visible face at the same midpoint where the leaf turns edge-on. */
+@keyframes sheet-turn{
+  0%{transform:translateZ(2px) rotateY(0deg);animation-timing-function:cubic-bezier(.46,.05,.65,.67)}
+  50%{transform:translateZ(2px) rotateY(-90deg);animation-timing-function:cubic-bezier(.35,.33,.54,.95)}
+  100%{transform:translateZ(2px) rotateY(-180deg)}
+}
+@keyframes show-front{0%{visibility:visible}50%,100%{visibility:hidden}}
+@keyframes show-back{0%{visibility:hidden}50%,100%{visibility:visible}}
 @keyframes paper-light{0%,100%{opacity:0}45%,60%{opacity:.9}}
 @keyframes cast-shadow{0%,100%{opacity:0}45%,60%{opacity:.8}}
 .endpaper{justify-content:center;align-items:center;text-align:center;color:#9aa38d}
@@ -76,7 +81,7 @@
 @media(min-width:600px){.reader{background:radial-gradient(ellipse at 50% 38%,#414b63,#2d364e 80%)}.reader-inner{padding-top:28px}.read-stage{padding-top:40px;padding-bottom:24px}.reader-intro{margin-top:24px}}
 @media(max-width:599px){.reader-inner{padding:24px 16px 24px}.reader-header h2{font-size:13px;letter-spacing:.4px}.reader-header small{font-size:7px;letter-spacing:1.3px}.reader-intro{font-size:17px;margin-top:44px}.read-stage{padding:36px 24px 24px;min-height:300px}.read-book{aspect-ratio:1.38}.reader-tip{font-size:9px;letter-spacing:.5px}.reader-controls{max-width:300px}.reader-tools{margin-top:28px}.reader.reading-wide .read-stage{width:780px;min-height:480px;align-self:flex-start;padding-left:52px;padding-right:52px}.reader.reading-wide{overflow:auto}.reader.reading-wide .reader-header,.reader.reading-wide .reader-intro,.reader.reading-wide .reader-tip,.reader.reading-wide .reader-controls,.reader.reading-wide .reader-tools{position:sticky;left:0}.reader.reading-wide .read-book{max-width:680px}}
 @media(max-height:550px) and (orientation:landscape){.reader-inner{padding:12px 40px 16px;display:grid;grid-template-columns:1fr auto;column-gap:28px;min-height:100dvh}.reader-header{grid-column:1/-1;max-width:100%;height:38px}.reader-header small{display:none}.reader-intro{display:none}.read-stage{grid-column:1;grid-row:2/5;min-height:0;padding:20px 24px 12px}.read-book{max-width:500px;max-height:calc(100dvh - 95px);aspect-ratio:1.46}.reader-tip{display:none}.reader-controls{grid-column:2;grid-row:2;width:160px;gap:12px;align-self:end}.reader-controls .round{width:30px;height:30px}.progress-wrap{font-size:9px;width:70px}.reader-tools{grid-column:2;grid-row:3;max-width:160px;gap:8px;margin:12px 0;align-self:start}.reader-tools button{font-size:9px;width:100%;justify-content:center}.reader-tools .expand-book{display:none}}
-@media(prefers-reduced-motion:reduce){.flip-leaf,.spread-turn-shadow,.read-book .flip-leaf .page:after{animation-duration:.01ms!important}}
+@media(prefers-reduced-motion:reduce){.flip-leaf,.spread-turn-shadow,.read-book .flip-leaf .page,.read-book .flip-leaf .page:after{animation-duration:.01ms!important}}
 
 
 /* CurioLab module theme: system font, four theme colors and 4px spacing scale. */
@@ -144,7 +149,7 @@ body[data-page="collection"] .authoring-phone > .mobile-nav{position:sticky;bott
 .reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) .read-stage {
   flex:1 1 auto;
   min-height:240px;
-  padding:var(--space-24);
+  padding:var(--space-24) var(--space-36);
 }
 .reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) .read-book { max-height:none;aspect-ratio:1.46 }
 .reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) .reader-tip { margin:0 var(--page-gutter) var(--text-gap) }
@@ -275,7 +280,7 @@ async function resizeImage(file){return new Promise((resolve,reject)=>{const ima
 function openReader(index){readingDraft=false;readIndex=index;readPage=0;showReader()}
 function currentBook(){return readingDraft?draft:books[readIndex]}
 function showReader(){busy=false;setWideReader(false);const b=currentBook();$('readerTitle').innerHTML=esc(b.title)+'<small>CURIOLAB · MY ART BOOK</small>';$('reader').classList.add('show');document.body.style.overflow='hidden';renderPage();$('reader').querySelector('.reader-header button').focus()}
-function closeReader(){finishTurn();$('reader').classList.remove('show');if(readingDraft){readingDraft=false;show('editorOverlay')}else if(!document.querySelector('.overlay.show'))document.body.style.overflow=''}
+function closeReader(){turnVersion++;busy=false;$('reader').classList.remove('show');if(readingDraft){readingDraft=false;show('editorOverlay')}else if(!document.querySelector('.overlay.show'))document.body.style.overflow=''}
 function pictureMarkup(p){
  if(!p.crop)return `<img src="${esc(p.image)}" alt="作品画作" draggable="false">`;
  const crop={1:[330,450],2:[830,266],3:[28,282]}[p.crop]||[0,1096];
@@ -290,7 +295,7 @@ function stackHTML(){
  const b=currentBook(),total=Math.max(3,Math.min(5,Math.ceil(b.pages.length/2)));
  let markup='<div class="spread-binding"></div><div class="spread-stack" aria-hidden="true">';
  for(let depth=total;depth>=1;depth--){
-  const shift=depth*6.5,angle=depth*2.3;
+  const shift=depth*5;
   markup+=`<div class="stack-leaf left" style="transform:translateX(-${shift}px) translateY(${depth*1.4}px) scaleY(${1-depth*.045});z-index:${total-depth}"></div><div class="stack-leaf right" style="transform:translateX(${shift}px) translateY(${depth*1.4}px) scaleY(${1-depth*.045});z-index:${total-depth}"></div>`;
  }
  return markup+'</div>';
@@ -308,20 +313,56 @@ function renderPage(){
  $('readBook').style.setProperty('--book-tint',currentBook().color);
  $('readBook').innerHTML=spreadHTML(readPage,readPage+1);updateControls();
 }
-let turnTimer=null,turnVersion=0;
-function finishTurn(){clearTimeout(turnTimer);turnVersion++;busy=false;if($('reader').classList.contains('show'))renderPage()}
-function turnPage(dir){
+let turnVersion=0;
+async function turnPage(dir){
  if(busy)return;
  const next=readPage+dir*2,n=currentBook().pages.length;
  if(next<0||next>=n)return;
- busy=true;const previous=readPage,container=$('readBook'),version=++turnVersion;
- // The turning leaf's two faces are the current right page and the next left page.
- const front=dir>0?previous+1:next+1,back=dir>0?next:previous;
- container.innerHTML=spreadHTML(dir>0?previous:next,dir>0?next+1:previous+1)+`<div class="spread-turn-shadow" aria-hidden="true"></div><div class="flip-leaf ${dir>0?'forward':'backward'}">${pageHTML(front,'paper-front')}${pageHTML(back,'paper-back')}</div>`;
- container.classList.add('is-turning');readPage=next;updateControls();
- const complete=()=>{if(version!==turnVersion)return;clearTimeout(turnTimer);busy=false;renderPage()};
- container.querySelector('.flip-leaf').addEventListener('animationend',complete,{once:true});
- turnTimer=setTimeout(complete,1250);
+ busy=true;
+ const version=++turnVersion;
+ const container=$('readBook');
+ const spread=container.querySelector('.spread-base');
+ const pages=document.createElement('div');
+ pages.innerHTML=pageHTML(next,'spread-left')+pageHTML(next+1,'spread-right');
+ const [newLeft,newRight]=pages.children;
+ // Keep the current spread on screen until both incoming pages are ready to paint.
+ await Promise.all([...pages.querySelectorAll('img')].map(image=>image.decode().catch(()=>{})));
+ if(version!==turnVersion)return;
+ readPage=next;
+ updateControls();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+  spread.replaceChildren(newLeft,newRight);
+  busy=false;
+  return;
+ }
+
+ const forward=dir>0;
+ const [oldLeft,oldRight]=spread.children;
+ const outgoing=forward?oldRight:oldLeft;
+ const incoming=forward?newLeft:newRight;
+ const stationary=forward?oldLeft:oldRight;
+ const leaf=document.createElement('div');
+ leaf.className=forward?'flip-leaf':'flip-leaf backward';
+ leaf.setAttribute('aria-hidden','true');
+ const shadow=document.createElement('div');
+ shadow.className='spread-turn-shadow';
+ shadow.setAttribute('aria-hidden','true');
+ outgoing.replaceWith(forward?newRight:newLeft);
+ incoming.classList.replace(forward?'spread-left':'spread-right',forward?'paper-back':'paper-front');
+ outgoing.classList.replace(forward?'spread-right':'spread-left',forward?'paper-front':'paper-back');
+ leaf.append(outgoing,incoming);
+ container.append(shadow,leaf);
+ container.classList.add('is-turning');
+
+ try{await leaf.getAnimations?.()[0]?.finished}catch{}
+ if(version!==turnVersion)return;
+ // Reuse the already visible face when it lands on the new spread.
+ incoming.classList.replace(forward?'paper-back':'paper-front',forward?'spread-left':'spread-right');
+ stationary.replaceWith(incoming);
+ leaf.remove();
+ shadow.remove();
+ container.classList.remove('is-turning');
+ busy=false;
 }
 function setWideReader(wide){
  const reader=$('reader');
