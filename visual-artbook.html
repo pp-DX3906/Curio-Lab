@@ -114,7 +114,67 @@ body[data-page="collection"] .authoring-phone > .mobile-nav{position:sticky;bott
 .collection-artbook .tabs button.active { color:var(--theme-ink,#2e507c); }
 .book-actions .primary,.sheet .primary { border-color:var(--theme-border,#a4bcdc); }
 .reader .progress i { background:var(--theme-progress,#6484b0); }
-</style><link data-artbook-host href="palette.css" rel="stylesheet"><link data-artbook-host href="site.css?v=6" rel="stylesheet"><link data-artbook-host href="mobile-chrome.css?v=5" rel="stylesheet"><script data-artbook-host src="mobile-preview.js" defer></script></head><body>
+
+/* The hosted reader uses the same phone frame as the bookshelf. */
+.reader-inner > .mobile-status,
+.reader-inner > .mobile-nav-gesture { display:none }
+.reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) {
+  width:min(390px,100%);
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
+  padding:0;
+  gap:0;
+  background:var(--ui-canvas);
+}
+.reader:not(.reading-wide) .reader-inner > .mobile-status { display:flex }
+.reader:not(.reading-wide) .reader-inner > .mobile-nav-gesture { display:grid;flex:none }
+.reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) .reader-header {
+  width:100%;
+  min-height:52px;
+  padding:0 var(--page-gutter);
+  gap:var(--text-gap);
+}
+.reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) .reader-header h2 {
+  min-width:0;
+  margin:0;
+  overflow-wrap:anywhere;
+}
+.reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) .read-stage {
+  flex:1 1 auto;
+  min-height:240px;
+  padding:var(--space-24);
+}
+.reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) .read-book { max-height:none;aspect-ratio:1.46 }
+.reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) .reader-tip { margin:0 var(--page-gutter) var(--text-gap) }
+.reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) .reader-controls {
+  width:calc(100% - 2 * var(--page-gutter));
+  max-width:none;
+  gap:var(--space-12);
+}
+.reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) .reader-tools {
+  max-width:none;
+  margin:var(--space-16) var(--space-12) var(--space-8);
+  gap:var(--space-8);
+}
+.reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) .reader-tools button {
+  width:auto;
+  min-height:40px;
+  padding:var(--space-8);
+  font-size:12px;
+  gap:var(--icon-gap);
+}
+@media(max-width:359px) {
+  .reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) .reader-tools button { padding-inline:var(--space-4) }
+}
+@media(max-width:479px) {
+  .reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) { box-shadow:inset 0 0 0 2px var(--ui-ink) }
+}
+@media(min-width:480px) {
+  .reader:not(.reading-wide) > .reader-inner:has(> .mobile-status) { min-height:0 }
+  .reader.reading-wide > .reader-inner:has(> .mobile-status) { width:min(780px,100%) }
+}
+</style><link data-artbook-host href="palette.css" rel="stylesheet"><link data-artbook-host href="site.css?v=7" rel="stylesheet"><link data-artbook-host href="mobile-chrome.css?v=6" rel="stylesheet"><script data-artbook-host src="mobile-preview.js" defer></script></head><body>
 <svg style="display:none" aria-hidden="true"><defs>
 <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5C8 2 4 3 2 4v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-3-1-6-2-10 1v15"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-5L4 14v6ZM12 20h9"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M7 9H4v12h16V9h-3M12 15V2m-4 4 4-4 4 4"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 3 4-6 5 7"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H3ZM9 20v-7h6v7"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3"/></symbol><symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v6h16v-6"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 20c2-10 12-5 14-17 4 16-3 20-11 13m-3 4 8-9"/></symbol><symbol id="i-sort" viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h6"/></symbol></defs></svg>
 <main class="app web-stage">
@@ -134,7 +194,7 @@ body[data-page="collection"] .authoring-phone > .mobile-nav{position:sticky;bott
 </main>
 <div class="overlay" id="editorOverlay"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="editorHeading"><div class="handle"></div><div class="sheet-head"><h2 id="editorHeading">编辑我的作品书</h2><button class="close" onclick="closeEditor()" aria-label="关闭编辑"><svg><use href="#i-close"/></svg></button></div><label class="field-label" for="bookTitle">作品书名称</label><input id="bookTitle" type="text" maxlength="24" placeholder="给这本书取个名字"><label class="field-label">添加你的作品 <span style="float:right;color:#a5ac9b" id="pageCount"></span></label><div class="sources"><button class="source" onclick="document.getElementById('upload').click()"><svg><use href="#i-upload"/></svg>上传作品图片</button><button class="source" onclick="openGallery(true)"><svg><use href="#i-grid"/></svg>从我的图鉴选择</button></div><input class="hidden" type="file" id="upload" accept="image/jpeg,image/png,image/webp,image/gif" multiple><div class="editor-images" id="editorImages"></div><div id="captionFields"><label class="field-label" for="pageText">页面说明 <span id="selectedPageLabel"></span></label><textarea id="pageText" maxlength="240" placeholder="添加作品说明"></textarea></div><label class="field-label">封面颜色</label><div class="colors" id="colors"></div><div class="editor-bottom"><button class="secondary" onclick="previewDraft()"><svg><use href="#i-book"/></svg>预览</button><button class="primary" onclick="saveDraft()">保存作品书 <svg><use href="#i-right"/></svg></button></div><p style="font-size:9px;text-align:center;margin-bottom:0">保存在当前设备 · 图片与文字随时可以修改</p></section></div>
 <div class="overlay" id="galleryOverlay"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="galleryTitle"><div class="handle"></div><div class="sheet-head"><h2 id="galleryTitle">从我的图鉴选择</h2><button class="close" onclick="hide('galleryOverlay')" aria-label="关闭图鉴"><svg><use href="#i-close"/></svg></button></div><p>示例作品</p><div class="gallery" id="galleryGrid"></div><button id="galleryConfirm" class="primary full" onclick="addGallery()">加入作品书</button></section></div>
-<div class="reader" id="reader"><div class="reader-inner"><header class="reader-header"><button class="round" onclick="closeReader()" aria-label="返回书架"><svg><use href="#i-left"/></svg></button><h2 id="readerTitle"></h2><button class="round" onclick="openShare(readIndex)" aria-label="分享"><svg><use href="#i-share"/></svg></button></header><div class="read-stage" id="readStage"><div class="read-book" id="readBook" role="group" aria-label="打开的作品书"></div></div><p class="reader-tip">点击或滑动翻页</p><div class="reader-controls"><button class="round" id="prevPage" onclick="turnPage(-1)" aria-label="上一页"><svg><use href="#i-left"/></svg></button><div class="progress-wrap"><span id="pageIndicator"></span><div class="progress"><i id="progressFill"></i></div></div><button class="round" id="nextPage" onclick="turnPage(1)" aria-label="下一页"><svg><use href="#i-right"/></svg></button></div><div class="reader-tools"><button class="expand-book" id="expandBook" aria-pressed="false" onclick="toggleWideReader()"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span id="expandBookLabel">放大阅读</span></button><button onclick="editFromReader()"><svg><use href="#i-edit"/></svg>编辑作品书</button><button onclick="openShare(readIndex)"><svg><use href="#i-share"/></svg>分享作品书</button></div></div></div>
+<div class="reader" id="reader"><div class="reader-inner"><div class="mobile-status" aria-hidden="true"><b>9:41</b><span class="mobile-status-icons"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#171D2A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h.01"/><path d="M7 20v-4"/><path d="M12 20v-8"/><path d="M17 20V8"/><path d="M22 4v16"/></svg><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#171D2A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/></svg><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#171D2A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10v4"/><path d="M14 10v4"/><path d="M22 14v-4"/><path d="M6 10v4"/><rect x="2" y="6" width="16" height="12" rx="2"/></svg></span></div><header class="reader-header"><button class="round" onclick="closeReader()" aria-label="返回书架"><svg><use href="#i-left"/></svg></button><h2 id="readerTitle"></h2><button class="round" onclick="openShare(readIndex)" aria-label="分享"><svg><use href="#i-share"/></svg></button></header><div class="read-stage" id="readStage"><div class="read-book" id="readBook" role="group" aria-label="打开的作品书"></div></div><p class="reader-tip">点击或滑动翻页</p><div class="reader-controls"><button class="round" id="prevPage" onclick="turnPage(-1)" aria-label="上一页"><svg><use href="#i-left"/></svg></button><div class="progress-wrap"><span id="pageIndicator"></span><div class="progress"><i id="progressFill"></i></div></div><button class="round" id="nextPage" onclick="turnPage(1)" aria-label="下一页"><svg><use href="#i-right"/></svg></button></div><div class="reader-tools"><button class="expand-book" id="expandBook" aria-pressed="false" onclick="toggleWideReader()"><svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span id="expandBookLabel">放大阅读</span></button><button onclick="editFromReader()"><svg><use href="#i-edit"/></svg>编辑作品书</button><button onclick="openShare(readIndex)"><svg><use href="#i-share"/></svg>分享作品书</button></div><div class="mobile-nav-gesture" data-artbook-host aria-hidden="true"></div></div></div>
 <div class="overlay" id="shareOverlay"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle"><div class="handle"></div><div class="sheet-head"><h2 id="shareTitle">分享作品书</h2><button class="close" onclick="hide('shareOverlay')" aria-label="关闭分享"><svg><use href="#i-close"/></svg></button></div><p id="shareDescription"></p><div class="share-options"><button onclick="systemShare()"><span class="share-icon green"><svg viewBox="0 0 24 24"><path d="M16 15c4-2 5-6 2-9S8 2 5 5s-2 7 1 9l-1 3 4-2M13 11c3-3 9-1 9 3 0 2-1 3-2 4l1 2-3-1c-4 1-8-2-7-5"/></svg></span>微信 / 系统分享</button><button onclick="exportBook()"><span class="share-icon"><svg><use href="#i-book"/></svg></span>导出可翻页作品</button><button onclick="exportCover()"><span class="share-icon"><svg><use href="#i-image"/></svg></span>保存分享封面</button></div><p class="share-note">作品会导出为可独立打开的 HTML 文件，包含图片、文字和翻页效果。微信可发送文件；在线链接需接入发布服务。</p></section></div>
 <div class="overlay" id="helpOverlay"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="handle"></div><div class="sheet-head"><h2 id="helpTitle">使用帮助</h2><button class="close" onclick="hide('helpOverlay')" aria-label="关闭帮助"><svg><use href="#i-close"/></svg></button></div><p id="helpText"></p><button class="primary full" onclick="hide('helpOverlay')">知道啦</button></section></div><div class="toast" id="toast" role="status"></div>
 <script id="appScript">
@@ -216,7 +276,7 @@ $('upload').addEventListener('change', async event => {
 async function resizeImage(file){return new Promise((resolve,reject)=>{const image=new Image(),url=URL.createObjectURL(file);image.onload=()=>{const k=Math.min(1,1400/Math.max(image.width,image.height)),c=document.createElement('canvas');c.width=Math.round(image.width*k);c.height=Math.round(image.height*k);const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(image,0,0,c.width,c.height);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',.85))};image.onerror=()=>{URL.revokeObjectURL(url);reject()};image.src=url})}
 function openReader(index){readingDraft=false;readIndex=index;readPage=0;showReader()}
 function currentBook(){return readingDraft?draft:books[readIndex]}
-function showReader(){busy=false;const b=currentBook();$('readerTitle').innerHTML=esc(b.title)+'<small>CURIOLAB · MY ART BOOK</small>';$('reader').classList.add('show');document.body.style.overflow='hidden';renderPage();$('reader').querySelector('.reader-header button').focus()}
+function showReader(){busy=false;setWideReader(false);const b=currentBook();$('readerTitle').innerHTML=esc(b.title)+'<small>CURIOLAB · MY ART BOOK</small>';$('reader').classList.add('show');document.body.style.overflow='hidden';renderPage();$('reader').querySelector('.reader-header button').focus()}
 function closeReader(){finishTurn();$('reader').classList.remove('show');if(readingDraft){readingDraft=false;show('editorOverlay')}else if(!document.querySelector('.overlay.show'))document.body.style.overflow=''}
 function pictureMarkup(p){
  if(!p.crop)return `<img src="${esc(p.image)}" alt="作品画作" draggable="false">`;
@@ -265,12 +325,15 @@ function turnPage(dir){
  container.querySelector('.flip-leaf').addEventListener('animationend',complete,{once:true});
  turnTimer=setTimeout(complete,1250);
 }
-function toggleWideReader(){
- const wide=$('reader').classList.toggle('reading-wide');
+function setWideReader(wide){
+ const reader=$('reader');
+ reader.classList.toggle('reading-wide',wide);
+ reader.scrollTo(0,0);
  $('expandBookLabel').textContent=wide?'恢复视图':'放大阅读';
  $('expandBook').setAttribute('aria-pressed',String(wide));
  if(wide&&window.innerWidth<600)toast('已放大，可以左右移动查看；横屏阅读更舒适');
 }
+function toggleWideReader(){setWideReader(!$('reader').classList.contains('reading-wide'))}
 let startX=0,startY=0,swiped=false;
 $('readStage').addEventListener('touchstart',e=>{startX=e.changedTouches[0].clientX;startY=e.changedTouches[0].clientY;swiped=false},{passive:true});
 $('readStage').addEventListener('touchend',e=>{
