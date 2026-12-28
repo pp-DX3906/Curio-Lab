@@ -88,6 +88,17 @@
   border-radius:16px!important;
 }
 .home-more { padding-block:var(--section-gap) var(--page-gutter); }
+.home-continuation { display:grid;gap:var(--text-gap); }
+.home-continuation h2 { margin:0;font-size:20px; }
+.home-resume {
+  display:flex;align-items:center;gap:var(--space-12);min-height:64px;padding:var(--space-8);
+  border:1px solid var(--ui-line);border-radius:16px;background:var(--ui-surface);color:var(--ui-ink);text-decoration:none;
+}
+.home-resume-portrait { display:block;flex:0 0 52px;height:44px;border-radius:12px;background:var(--visual-pink) no-repeat center; }
+.home-resume-copy { display:grid;flex:1;min-width:0;gap:var(--icon-gap);font-size:14px; }
+.home-resume-progress { display:flex;flex-wrap:wrap;align-items:center;gap:var(--icon-gap);font-size:11px;color:var(--ui-muted); }
+.home-resume-progress progress { width:64px;height:8px;margin-inline-start:var(--icon-gap);accent-color:var(--visual-ink); }
+.home-resume-play { display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:50%;background:var(--visual-pink);font-size:18px; }
 
 @container (max-height:680px) {
   .home-intro { gap:var(--space-12); padding-block:var(--icon-gap); }

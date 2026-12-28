@@ -111,7 +111,7 @@
     const sections=[
       ['角色设定',[['主题',f.theme],['关键词',f.keywords],['灵感',f.idea],['身份',f.identity],['性格',f.personality],['背景',f.background]]],
       ['视觉设计',[['外貌',f.appearance],['服饰',f.costume],['道具',f.prop],['视觉任务',f.visualTask],
-        ['关联练习',{visual:'视觉创作 · 设定创作目标',tutorial:'星光配饰 · 视觉化教学'}[f.visualSource]]]],
+        ['关联练习',f.visualSource ? '视觉创作练习' : '']]],
       ['故事与修改',[['目标',f.goal],['动机',f.motivation],['关键经历',f.event],['人物关系',f.relationships],['修改计划',f.revision]]],
     ];
     const paint = [f.color1,f.color2,f.color3].filter(color => /^#[0-9a-f]{6}$/i.test(color || ''));
@@ -176,7 +176,7 @@
     if(view==='inspiration') { inspiration(record.fields);markTheme(record.fields.theme); }
     if(view==='look') {
       showSketch(record);
-      $('[data-oc-visual-link]').href=visualDestination(record.fields.visualSource);
+      if (record.fields.visualSource==='tutorial') current.querySelector('[name="visualSource"]').value='visual';
     }
     if(view==='feedback') feedback(record);
     if(view==='relations')renderRelations(record);
@@ -189,7 +189,6 @@
   function markTheme(theme) {
     all('[data-oc-themes] button').forEach(button=>button.setAttribute('aria-pressed',String(button.value===theme)));
   }
-  const visualDestination = source => source==='tutorial'?'tutorial.html':'visual.html';
   function showSketch(record) {
     const image=$('[data-oc-sketch]');
     image.hidden=!record.sketch;
@@ -237,7 +236,6 @@
       if(save())notify('已保存项目关联');
     }
     if(input.name==='target')$('[data-oc-relation-name]').hidden=Boolean(input.value);
-    if(input.name==='visualSource')$('[data-oc-visual-link]').href=visualDestination(input.value);
   });
   app.addEventListener('click',event=>{
     const target=event.target.closest('button');

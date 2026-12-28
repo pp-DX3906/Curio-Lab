@@ -20,7 +20,7 @@ window.WorldCast = () => {
     characters.set(id, {id, name:profile.name.trim(), bio:String(profile.bio || ''), portrait});
   }
   const samples = [
-    ['小岚', '喜欢冒险，随身带着一枚来历不明的星光发夹。'],
+    ['小岚', '喜欢冒险，随身带着一张来历不明的地图。'],
     ['阿弦', '钟楼的守夜人，习惯把秘密写进日记。'],
     ['小潮', '喜欢采集城市里的声音，想找到消失的旋律。'],
   ];
